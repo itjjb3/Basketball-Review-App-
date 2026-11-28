@@ -226,7 +226,14 @@
     } else if (s.t === "screen") {
       const poly = sampleSmooth(s.pts);
       const e = poly[poly.length - 1];
-      const [dx, dy] = endDir(poly);
+      // The bar is his shoulders: square to the teammate he's screening for (chest to him),
+      // else square to the way he ran in.
+      let [dx, dy] = endDir(poly);
+      if (opts.screenFace) {
+        const v = [opts.screenFace[0] - e[0], opts.screenFace[1] - e[1]];
+        const L = Math.hypot(v[0], v[1]);
+        if (L > 1) [dx, dy] = [v[0] / L, v[1] / L];
+      }
       const nx = -dy * 13,
         ny = dx * 13;
       line = `<path class="s-line" d="${d(poly)}" />`;
@@ -314,8 +321,45 @@
 
   /* opts.hl: a defensive job ("gap", "deny"...) to light up on whichever X has it.
      opts.tags: false hides the job's name over the X (flashcards and the quiz). */
+  /* Who a screen is for: a teammate whose cut or dribble this step runs past the screen
+     (the screener faces where he's coming from), else the nearest teammate who isn't
+     screening (the ball handler on a ball screen, the cutter on a down screen).
+     Returns the point the screener's chest faces, or null. */
+  function screenFace(frame, s) {
+    if (!s.pts || s.pts.length < 2) return null;
+    const os = (frame.tokens || []).filter((t) => t.t === "o");
+    const at = (p) => os.reduce((b, o) => (dist([o.x, o.y], p) < 26 && (!b || dist([o.x, o.y], p) < dist([b.x, b.y], p)) ? o : b), null);
+    const end = s.pts[s.pts.length - 1];
+    const screeners = (frame.strokes || []).filter((q) => q.t === "screen" && q.pts && q.pts.length).map((q) => at(q.pts[0])).filter(Boolean).map((o) => o.id);
+    const segDist = (p, a, b) => {
+      const ab = [b[0] - a[0], b[1] - a[1]];
+      const L2 = ab[0] * ab[0] + ab[1] * ab[1] || 1;
+      const k = Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / L2));
+      return dist(p, [a[0] + ab[0] * k, a[1] + ab[1] * k]);
+    };
+    let best = null,
+      bd = 60;
+    (frame.strokes || []).forEach((q) => {
+      if ((q.t !== "cut" && q.t !== "dribble") || !q.pts || q.pts.length < 2) return;
+      const who = at(q.pts[0]);
+      if (!who || screeners.includes(who.id)) return;
+      for (let i = 1; i < q.pts.length; i++) {
+        const dd = segDist(end, q.pts[i - 1], q.pts[i]);
+        if (dd < bd) (bd = dd), (best = q.pts[0]);
+      }
+    });
+    if (best) return best;
+    const free = os.filter((o) => !screeners.includes(o.id));
+    const near = free.reduce((b, o) => (!b || dist([o.x, o.y], end) < dist([b.x, b.y], end) ? o : b), null);
+    return near ? [near.x, near.y] : null;
+  }
   function frameMarkup(frame, opts = {}) {
-    const strokes = (frame.strokes || []).map((s) => strokeMarkup(s, /^dz/.test(s.id || "") ? { ...opts, interactive: false, inert: true } : opts)).join("");
+    const strokes = (frame.strokes || [])
+      .map((s) => {
+        const o = /^dz/.test(s.id || "") ? { ...opts, interactive: false, inert: true } : opts;
+        return strokeMarkup(s, s.t === "screen" ? { ...o, screenFace: screenFace(frame, s) } : o);
+      })
+      .join("");
     const def = BH.defense && (frame.tokens || []).some((t) => t.t === "x") ? BH.defense : null;
     const face = def ? def.facing(frame, opts.stance) : {};
     const jobs = def && opts.hl ? def.jobsOf(frame) : {};
@@ -658,7 +702,7 @@
     // Start from the next frame's tokens at the old positions, with the old strokes fading.
     const p0 = tween(from, to, 0);
     const startTokens = (to.tokens || []).map((tk) => (p0[tk.id] ? { ...tk, x: p0[tk.id][0], y: p0[tk.id][1] } : tk));
-    layer.innerHTML = `<g class="strokes fading">${(from.strokes || []).map((s) => strokeMarkup(s)).join("")}</g>` + frameMarkup({ tokens: startTokens, strokes: [] }, opts).replace('<g class="strokes"></g>', "");
+    layer.innerHTML = `<g class="strokes fading">${(from.strokes || []).map((s) => strokeMarkup(s, s.t === "screen" ? { screenFace: screenFace(from, s) } : {})).join("")}</g>` + frameMarkup({ tokens: startTokens, strokes: [] }, opts).replace('<g class="strokes"></g>', "");
     const els = {};
     layer.querySelectorAll(".tok").forEach((el) => (els[el.dataset.tok] = el));
     // The defense moves and turns with the ball as it moves (Lock Left's string).
