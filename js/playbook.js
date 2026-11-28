@@ -176,6 +176,7 @@
               <a class="btn primary" href="#board" data-open-board="${esc(it.id)}">${icons.board} Open on whiteboard</a>
               <a class="btn" href="#study" data-study-kind="${esc(it.kind)}">${icons.cards} Study ${esc(k.label.toLowerCase())}</a>
               ${BH.store.isCoach ? `<a class="btn ghost" href="#install" data-edit="${esc(it.id)}">${icons.edit} Edit</a>` : ""}
+              ${BH.store.isCoach && it.rule !== "lock-left" && (dg || BH.isAuto(it)) ? `<a class="btn ghost" href="#board" data-edit-diagram="${esc(it.id)}">${icons.board} Edit diagram</a>` : ""}
             </div>
             ${sitMarkup}
             ${
@@ -201,6 +202,8 @@
     BH.$$("[data-sc-open]", root).forEach((a) => a.addEventListener("click", () => BH.board && BH.board.queueScenario(a.dataset.scOpen)));
     const sk = BH.$("[data-study-kind]", root);
     sk.addEventListener("click", () => BH.study && BH.study.preset(it.kind));
+    const edd = BH.$("[data-edit-diagram]", root);
+    if (edd) edd.addEventListener("click", () => BH.board && BH.board.queueEdit(it.id));
     const ed = BH.$("[data-edit]", root);
     if (ed) ed.addEventListener("click", () => BH.install && BH.install.queueEdit(it.id));
   }

@@ -53,6 +53,9 @@
     selX: null, // the defender picked to turn (his rotate dot shows)
     switching: null, // a defender's number waiting for the X he switches with
     stance: {}, // stances turned on this device, not saved for everyone yet: { ball: 40, ... }
+    editing: null, // a coach editing an item's diagram: its id (the call bar becomes Save / Done)
+    editOrig: null, // the diagram as it was when editing started (to know if it changed)
+    pendingEdit: null,
   };
   let root = null;
   let svg = null;
@@ -333,6 +336,7 @@
     changedAll();
   }
   function newCall() {
+    endEdit();
     stopPlay();
     snapshot();
     S.board = scratchBoard();
@@ -342,7 +346,35 @@
     changedAll();
   }
   /* Start a fresh call with one item. Actions start from 4-Out so there's a possession to run. */
+  /* A coach edits an item's diagram: its drawing on the court (a drawn play), the example
+     the playbook shows (an auto action), or a fresh start from 4-Out. Lock Left comes off,
+     so only the offense is saved. */
+  function beginEdit(id) {
+    const it = BH.store.get(id);
+    if (!it) return;
+    stopPlay();
+    snapshot();
+    S.defense = null;
+    S.hl = null;
+    S.note = null;
+    S.sel = null;
+    S.selX = null;
+    let dg = BH.hasDiagram(it) ? it.diagram : BH.isAuto(it) ? BH.viewDiagram(it) : null;
+    if (!dg && BH.store.get("4-out") && BH.hasDiagram(BH.store.get("4-out"))) dg = BH.store.get("4-out").diagram;
+    S.board = dg ? BH.clone({ court: dg.court || "half", frames: dg.frames }) : scratchBoard();
+    S.segs = [{ id: BH.uid("g"), itemId: id, start: 0, base: true }];
+    S.step = 0;
+    S.editing = id;
+    S.editOrig = JSON.stringify(S.board.frames);
+  }
+  const editChanged = () => !!S.editing && JSON.stringify(S.board.frames) !== S.editOrig;
+  function endEdit() {
+    S.editing = null;
+    S.editOrig = null;
+  }
+
   function startCall(id) {
+    endEdit();
     const it = BH.store.get(id);
     if (!it) return;
     S.board = scratchBoard();
@@ -595,7 +627,17 @@
       g.el.classList.remove("dragging");
       if (g.moved) {
         const tk = frame().tokens.find((x) => x.id === g.id);
+        const from = tk ? [tk.x, tk.y] : null;
         if (tk) {
+          if (tk.t === "o" || tk.t === "x") {
+            // Where he ended up last step moves too, and the steps after follow him.
+            const prev = S.board.frames[S.step - 1];
+            if (prev)
+              (prev.strokes || []).forEach((st) => {
+                if (["cut", "dribble", "screen"].includes(st.t) && st.pts && st.pts.length > 1 && D().dist(st.pts[st.pts.length - 1], from) < 20) st.pts[st.pts.length - 1] = [Math.round(g.x), Math.round(g.y)];
+              });
+            ripple(S.step, tk.id, [g.x, g.y]);
+          }
           tk.x = Math.round(g.x);
           tk.y = Math.round(g.y);
           if (tk.t === "ball") {
@@ -672,6 +714,11 @@
         if (snap && (g.which === "start" || STRAIGHT.includes(st.t))) st.pts[i] = snap.pt;
       }
       st.pts = st.pts.map((q) => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10]);
+      // He ends up somewhere else: the steps after start him there.
+      if (g.which === "end" && ["cut", "dribble", "screen"].includes(st.t)) {
+        const owner = (frame().tokens || []).find((t) => (t.t === "o" || t.t === "x") && D().dist([t.x, t.y], st.pts[0]) < 20);
+        if (owner) ripple(S.step + 1, owner.id, st.pts[st.pts.length - 1]);
+      }
       changed();
     }
   }
@@ -960,6 +1007,8 @@
   function renderCallBar() {
     const bar = BH.$("#call-bar", root);
     if (!bar) return;
+    if (S.editing) return renderEditBar(bar);
+    bar.classList.remove("editing");
     const cur = segAt(S.step);
     bar.innerHTML = `
       <span class="bar-label">The call</span>
@@ -1007,6 +1056,79 @@
     const chips = BH.$(".call-chips", bar);
     const on = BH.$(".call-chip.on", bar);
     if (on && chips.scrollWidth > chips.clientWidth) chips.scrollLeft = on.offsetLeft - chips.offsetLeft - 40;
+  }
+
+  /* Editing an item's diagram: what it is, Save, and Done (back to Install). */
+  function renderEditBar(bar) {
+    const it = BH.store.get(S.editing);
+    if (!it) {
+      endEdit();
+      return renderCallBar();
+    }
+    const dirty = editChanged();
+    const auto = BH.isAuto(it);
+    bar.classList.add("editing");
+    bar.innerHTML = `
+      <div class="edit-what">
+        <span class="bar-label">Editing</span>
+        <b>${esc(it.name)}</b>
+        <small>${auto ? `the example in the playbook (on the whiteboard ${esc(it.name)} still runs from wherever the ball is)` : "move players or the ends of their lines; the steps after follow"}</small>
+      </div>
+      <button class="btn primary" data-act="edit-save" ${dirty ? "" : "disabled"}>${icons.save}<span>Save</span></button>
+      <button class="btn ghost" data-act="edit-done">${dirty ? "Leave" : "Done"}</button>`;
+    BH.$('[data-act="edit-save"]', bar).addEventListener("click", async () => {
+      const target = BH.store.get(S.editing);
+      if (!target) return;
+      const btn = BH.$('[data-act="edit-save"]', bar);
+      btn.disabled = true;
+      // Only the offense, as drawn: Lock Left's X's are never baked in.
+      const ok = await BH.store.saveItem({ ...target, diagram: BH.clone({ court: S.board.court || "half", frames: S.board.frames }) }, `Saved the diagram for ${target.name}.`);
+      if (ok) S.editOrig = JSON.stringify(S.board.frames);
+      changedAll();
+    });
+    const done = BH.$('[data-act="edit-done"]', bar);
+    done.addEventListener("click", () => {
+      if (editChanged() && !done.dataset.armed) {
+        done.dataset.armed = "1";
+        done.textContent = "Tap again to leave without saving";
+        setTimeout(() => done.isConnected && renderCallBar(), 3500);
+        return;
+      }
+      const id = S.editing;
+      endEdit();
+      if (BH.install && BH.install.queueEdit) BH.install.queueEdit(id);
+      location.hash = "#install";
+    });
+  }
+
+  /* A player's spot changed at the start of step k (he was moved, or the end of his line
+     was): carry it through the steps after until his next move starts there. The ball in
+     his hand goes with him, and a pass from his hand starts there. */
+  function ripple(k, id, P) {
+    const fr = S.board.frames;
+    for (let i = k; i < fr.length; i++) {
+      const f = fr[i];
+      const tk = (f.tokens || []).find((t) => t.id === id);
+      if (!tk) break;
+      const old = [tk.x, tk.y];
+      if (D().dist(old, P) < 0.5 && i > k) break;
+      tk.x = Math.round(P[0]);
+      tk.y = Math.round(P[1]);
+      const ball = (f.tokens || []).find((t) => t.t === "ball");
+      if (ball && (ball.h === id || D().dist([ball.x, ball.y], [old[0] + 13, old[1] - 12]) < 8)) {
+        const ob = [ball.x, ball.y];
+        ball.x = tk.x + 13;
+        ball.y = tk.y - 12;
+        (f.strokes || []).forEach((st) => {
+          if ((st.t === "pass" || st.t === "handoff" || st.t === "shot") && st.pts && D().dist(st.pts[0], ob) < 12) st.pts[0] = [ball.x, ball.y];
+        });
+      }
+      const own = (f.strokes || []).filter((st) => ["cut", "dribble", "screen"].includes(st.t) && st.pts && st.pts.length && D().dist(st.pts[0], old) < 20);
+      if (own.length) {
+        own.forEach((st) => (st.pts[0] = [tk.x, tk.y]));
+        break;
+      }
+    }
   }
 
   /* ---------- scenarios: full calls with Lock Left on, built live by the engine ---------- */
@@ -1058,6 +1180,7 @@
   const scenarioReady = (sc) => sc.call.every((step) => scenarioItem(step));
   /* Load a scenario: a fresh call with Lock Left on, each piece added in order. */
   function startScenario(sc) {
+    endEdit();
     const failed = buildScenario(sc);
     if (S.sheetOpen) toggleSheet(false);
     changedAll();
@@ -1478,14 +1601,15 @@
           return;
         }
         saveTo.disabled = true;
-        const ok = await BH.store.saveItem({ ...target, diagram: BH.clone(viewBoard(S.board)) }, `Saved the diagram for ${target.name}.`);
+        // Only the offense, as drawn: Lock Left's X's are never baked in.
+        const ok = await BH.store.saveItem({ ...target, diagram: BH.clone({ court: S.board.court || "half", frames: S.board.frames }) }, `Saved the diagram for ${target.name}.`);
         if (ok) changedAll();
         else renderInfo();
       });
     const saveNew = BH.$('[data-act="save-new"]', box);
     if (saveNew)
       saveNew.addEventListener("click", () => {
-        const over = { diagram: BH.clone(viewBoard(S.board)), kind: "set" };
+        const over = { diagram: BH.clone({ court: S.board.court || "half", frames: S.board.frames }), kind: "set" };
         if (names.length > 1) {
           over.name = names.join(" + ");
           over.summary = names.join(", then ") + ".";
@@ -1551,6 +1675,11 @@
         startCall(id);
       }
     }
+    if (S.pendingEdit) {
+      const id = S.pendingEdit;
+      S.pendingEdit = null;
+      if (BH.store.get(id)) beginEdit(id);
+    }
     host.innerHTML = `
       <section class="view-board${S.sheetOpen ? " sheet-open" : ""}">
         <aside class="lib-drawer" id="lib-drawer" aria-label="Library"></aside>
@@ -1601,6 +1730,10 @@
     },
     queueOpen(id) {
       S.pendingOpen = id;
+    },
+    /* Edit an item's diagram next time the whiteboard shows (from Install or the playbook). */
+    queueEdit(id) {
+      S.pendingEdit = id;
     },
     /* Open a scenario next time the whiteboard shows (from the playbook). */
     queueScenario(id) {

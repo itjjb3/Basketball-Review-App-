@@ -111,7 +111,7 @@
               ${
                 isNew
                   ? `<p class="muted small">${hasD ? "This diagram came from the whiteboard and saves with the item." : "Save the item first, then draw its diagram on the whiteboard."}</p>`
-                  : `<button type="button" class="btn" data-act="draw">${icons.board} ${hasD ? "Edit on whiteboard" : "Draw on whiteboard"}</button>`
+                  : `<button type="button" class="btn" data-act="draw">${icons.board} ${hasD ? "Edit on whiteboard" : BH.isAuto(it) ? "Edit the example on whiteboard" : "Draw on whiteboard"}</button>`
               }
               ${hasD ? `<button type="button" class="btn ghost" data-act="rm-diagram">Remove diagram</button>` : ""}
             </div>
@@ -310,7 +310,7 @@
       const draw = BH.$('[data-act="draw"]', host);
       if (draw)
         draw.addEventListener("click", () => {
-          BH.board.queueOpen(S.draft.id);
+          BH.board.queueEdit(S.draft.id);
           location.hash = "#board";
         });
       const rmd = BH.$('[data-act="rm-diagram"]', host);
