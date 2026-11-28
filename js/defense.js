@@ -172,7 +172,7 @@
      between him and the rim and shaded to his right hand (as he faces up), only closer and
      halfway over: his left shoulder with his back to the basket. Never depends on the ball. */
   /* The low post: near the block, low in the lane (a driver at the elbow isn't posting up). */
-  const inPost = (p) => dist(p, RIM) < 105 && p[1] < 125;
+  const inPost = (p) => dist(p, RIM) < 105 && p[1] < 125 && p[1] > 0 && p[0] > 0 && p[0] < 500; // in bounds (not an inbounder)
   function postSpot(M) {
     const toRim = unit(sub(RIM, M));
     const right = [-toRim[1], toRim[0]];

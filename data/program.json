@@ -2218,6 +2218,548 @@
       "reads": [],
       "updated": "2026-11-18",
       "example": true
+    },
+    {
+      "id": "5-up",
+      "kind": "oob",
+      "name": "5 Up",
+      "call": "“5 Up”",
+      "summary": "Baseline out of bounds, under our basket. The Dragon always passes it in. Two double screens from the Rabbit and the Bottom Lock: the Top Lock to the ball-side corner, then the Racker to the ball-side wing. The Racker catches it and runs Twirl with the Rabbit.",
+      "keys": [
+        "Baseline, under our basket. The Dragon ALWAYS passes it in",
+        "Line up: Rabbit on the ball-side block, Bottom Lock at the nail, Top Lock at the top of the key, Racker on the opposite block (in the diagram the Top Lock is 3 and the Bottom Lock is 2)",
+        "Step 1: the Rabbit and the Bottom Lock set a double screen. The Top Lock comes off it to the ball-side corner",
+        "Step 2: the Rabbit and the Bottom Lock set a double screen for the Racker, who runs the baseline to the ball-side wing",
+        "Step 3: the Bottom Lock vacates to the opposite corner. The Dragon inbounds to the Racker",
+        "Step 4: the Dragon steps in and vacates to the opposite wing. The Rabbit comes up to set the ball screen",
+        "Step 5: Twirl. The Racker comes off the screen and the Rabbit rolls"
+      ],
+      "reads": [],
+      "updated": "2026-11-28",
+      "diagram": {
+        "court": "half",
+        "frames": [
+          {
+            "tokens": [
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 178,
+                "y": -15
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 175,
+                "y": 76
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 250,
+                "y": 190
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 250,
+                "y": 285
+              },
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 325,
+                "y": 76
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 191,
+                "y": -27
+              }
+            ],
+            "strokes": [
+              {
+                "id": "u00",
+                "t": "screen",
+                "pts": [
+                  [
+                    175,
+                    76
+                  ],
+                  [
+                    172,
+                    112
+                  ],
+                  [
+                    170,
+                    150
+                  ]
+                ]
+              },
+              {
+                "id": "u01",
+                "t": "screen",
+                "pts": [
+                  [
+                    250,
+                    190
+                  ],
+                  [
+                    215,
+                    178
+                  ],
+                  [
+                    193,
+                    165
+                  ]
+                ]
+              },
+              {
+                "id": "u02",
+                "t": "cut",
+                "pts": [
+                  [
+                    250,
+                    285
+                  ],
+                  [
+                    200,
+                    232
+                  ],
+                  [
+                    135,
+                    175
+                  ],
+                  [
+                    70,
+                    95
+                  ],
+                  [
+                    30,
+                    42
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 178,
+                "y": -15
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 170,
+                "y": 150
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 193,
+                "y": 165
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 30,
+                "y": 42
+              },
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 325,
+                "y": 76
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 191,
+                "y": -27
+              }
+            ],
+            "strokes": [
+              {
+                "id": "u10",
+                "t": "screen",
+                "pts": [
+                  [
+                    170,
+                    150
+                  ],
+                  [
+                    166,
+                    132
+                  ],
+                  [
+                    160,
+                    115
+                  ]
+                ]
+              },
+              {
+                "id": "u11",
+                "t": "screen",
+                "pts": [
+                  [
+                    193,
+                    165
+                  ],
+                  [
+                    188,
+                    140
+                  ],
+                  [
+                    184,
+                    120
+                  ]
+                ]
+              },
+              {
+                "id": "u12",
+                "t": "cut",
+                "pts": [
+                  [
+                    325,
+                    76
+                  ],
+                  [
+                    250,
+                    88
+                  ],
+                  [
+                    170,
+                    88
+                  ],
+                  [
+                    118,
+                    125
+                  ],
+                  [
+                    85,
+                    215
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 178,
+                "y": -15
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 160,
+                "y": 115
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 184,
+                "y": 120
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 30,
+                "y": 42
+              },
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 85,
+                "y": 215
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 191,
+                "y": -27
+              }
+            ],
+            "strokes": [
+              {
+                "id": "u20",
+                "t": "cut",
+                "pts": [
+                  [
+                    184,
+                    120
+                  ],
+                  [
+                    330,
+                    105
+                  ],
+                  [
+                    470,
+                    42
+                  ]
+                ]
+              },
+              {
+                "id": "u21",
+                "t": "pass",
+                "pts": [
+                  [
+                    191,
+                    -27
+                  ],
+                  [
+                    98,
+                    203
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 178,
+                "y": -15
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 160,
+                "y": 115
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 470,
+                "y": 42
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 30,
+                "y": 42
+              },
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 85,
+                "y": 215
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 98,
+                "y": 203
+              }
+            ],
+            "strokes": [
+              {
+                "id": "u30",
+                "t": "cut",
+                "pts": [
+                  [
+                    178,
+                    -15
+                  ],
+                  [
+                    250,
+                    8
+                  ],
+                  [
+                    380,
+                    80
+                  ],
+                  [
+                    415,
+                    215
+                  ]
+                ]
+              },
+              {
+                "id": "u31",
+                "t": "screen",
+                "pts": [
+                  [
+                    160,
+                    115
+                  ],
+                  [
+                    135,
+                    175
+                  ],
+                  [
+                    112,
+                    238
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 415,
+                "y": 215
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 112,
+                "y": 238
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 470,
+                "y": 42
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 30,
+                "y": 42
+              },
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 85,
+                "y": 215
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 98,
+                "y": 203
+              }
+            ],
+            "strokes": [
+              {
+                "id": "u40",
+                "t": "dribble",
+                "pts": [
+                  [
+                    85,
+                    215
+                  ],
+                  [
+                    118,
+                    262
+                  ],
+                  [
+                    190,
+                    255
+                  ]
+                ]
+              },
+              {
+                "id": "u41",
+                "t": "cut",
+                "pts": [
+                  [
+                    112,
+                    238
+                  ],
+                  [
+                    160,
+                    150
+                  ],
+                  [
+                    210,
+                    85
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 415,
+                "y": 215
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 210,
+                "y": 85
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 470,
+                "y": 42
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 30,
+                "y": 42
+              },
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 190,
+                "y": 255
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 203,
+                "y": 243
+              }
+            ],
+            "strokes": []
+          }
+        ]
+      }
     }
   ]
 }
