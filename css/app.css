@@ -31,6 +31,7 @@
   --k-concept: #4f7a1f;
   --k-principle: #8a6a00;
   --k-term: #4c5468;
+  --k-oob: #0b6e99;
 
   /* the court */
   --court-floor: #ecd3a5;
@@ -72,6 +73,7 @@
     --k-concept: #9ccc65;
     --k-principle: #e3c14f;
     --k-term: #aab3c8;
+    --k-oob: #5bc0eb;
     color-scheme: dark;
   }
 }
@@ -100,6 +102,7 @@
   --k-concept: #9ccc65;
   --k-principle: #e3c14f;
   --k-term: #aab3c8;
+  --k-oob: #5bc0eb;
   color-scheme: dark;
 }
 
@@ -254,6 +257,7 @@ body[data-view="board"] main { max-width: 1600px; padding-block: 16px 24px; }
 .k-concept { --k: var(--k-concept); }
 .k-principle { --k: var(--k-principle); }
 .k-term { --k: var(--k-term); }
+.k-oob { --k: var(--k-oob); }
 .k-scratch { --k: var(--fg-muted); }
 .ex-chip { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--warn); border: 1px dashed currentColor; }
 .card-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }

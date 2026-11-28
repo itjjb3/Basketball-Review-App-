@@ -8,6 +8,7 @@
     { id: "action", label: "Actions", one: "Action", blurb: "Two- and three-man pieces our sets are built from" },
     { id: "trigger", label: "Triggers", one: "Trigger", blurb: "If the defense does this, we do that" },
     { id: "formation", label: "Formations", one: "Formation", blurb: "Where we line up" },
+    { id: "oob", label: "Out of Bounds", one: "Out of Bounds", blurb: "Baseline and sideline inbounds plays" },
     { id: "defense", label: "Defenses", one: "Defense", blurb: "How we guard" },
     { id: "concept", label: "Concepts", one: "Concept", blurb: "How we think about the game" },
     { id: "principle", label: "Principles", one: "Principle", blurb: "Rules we live by" },

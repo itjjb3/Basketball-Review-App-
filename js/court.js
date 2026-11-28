@@ -5,7 +5,7 @@
   const W = 500;
   const FULL = 840;
   const HALF_VIEW = 530; // baseline to 6 ft past half court, so the whole center circle shows
-  const PAD = 12;
+  const PAD = 40; // about 4 ft of floor past the lines, so an inbounder can stand out of bounds
   const RIM = { x: 250, y: 52.5 };
 
   function endLines() {

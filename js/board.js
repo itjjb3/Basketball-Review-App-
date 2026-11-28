@@ -393,7 +393,9 @@
     if (!m) return [0, 0];
     const p = pt.matrixTransform(m.inverse());
     const h = BH.court.height(S.board.court);
-    return [Math.max(-6, Math.min(506, p.x)), Math.max(-6, Math.min(h + 6, p.y))];
+    // Anywhere on the floor, or out of bounds (an inbounder), up to the edge of the apron.
+    const e = BH.court.PAD - 8;
+    return [Math.max(-e, Math.min(BH.court.W + e, p.x)), Math.max(-e, Math.min(h + e, p.y))];
   }
 
   /* Snap a point to a player, or to the end of a line already drawn this step,
@@ -1105,6 +1107,7 @@
       { kind: "trigger", title: "Triggers" },
       { kind: "set", title: "Sets" },
       { kind: "action", title: "Actions" },
+      { kind: "oob", title: "Out of Bounds" },
       { kind: "defense", title: "Defense" },
     ];
     const items = BH.store.items();
