@@ -47,9 +47,11 @@
     pill.textContent = BH.store.mode === "artifact" ? "Coach" : BH.store.hasDraft ? "Coach · unpublished edits" : "Coach";
     BH.$("#brand-team", app).textContent = (BH.store.program.team && BH.store.program.team.name) || "Baldwin Basketball";
     const foot = BH.$("#foot", app);
+    // On the players' website there's no coach button: coach tools come only from the
+    // coach's own link (?coach), and he can turn them off here.
     foot.innerHTML =
-      BH.store.mode === "site"
-        ? `<span>Baldwin Basketball · The Install</span><button class="link" id="coach-toggle">${BH.store.isCoach ? "Turn off coach tools" : "Coach? Turn on coach tools"}</button>`
+      BH.store.mode === "site" && BH.store.isCoach
+        ? `<span>Baldwin Basketball · The Install</span><button class="link" id="coach-toggle">Turn off coach tools</button>`
         : `<span>Baldwin Basketball · The Install</span>`;
     const ct = BH.$("#coach-toggle", foot);
     if (ct) ct.addEventListener("click", () => BH.store.setCoachMode(!BH.store.isCoach));
