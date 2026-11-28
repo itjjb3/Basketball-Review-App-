@@ -2229,7 +2229,7 @@
         "Baseline, under our basket. The Dragon ALWAYS passes it in",
         "Line up: Rabbit on the ball-side block, Bottom Lock at the nail, Top Lock at the top of the key, Racker on the opposite block (in the diagram the Top Lock is 3 and the Bottom Lock is 2)",
         "Step 1: the Rabbit and the Bottom Lock set a double screen. The Top Lock comes off it to the ball-side corner",
-        "Step 2: the Rabbit and the Bottom Lock set a double screen for the Racker, who runs the baseline to the ball-side wing",
+        "Step 2: the Rabbit and the Bottom Lock set a double screen for the Racker, who comes over the top of it to the ball-side wing",
         "Step 3: the Bottom Lock vacates to the opposite corner. The Dragon inbounds to the Racker",
         "Step 4: the Dragon steps in and vacates to the opposite wing. The Rabbit comes up to set the ball screen",
         "Step 5: Twirl. The Racker comes off the screen and the Rabbit rolls"
@@ -2404,12 +2404,12 @@
                     150
                   ],
                   [
-                    166,
-                    132
+                    168,
+                    142
                   ],
                   [
-                    160,
-                    115
+                    166,
+                    134
                   ]
                 ]
               },
@@ -2422,12 +2422,12 @@
                     165
                   ],
                   [
-                    188,
-                    140
+                    191,
+                    156
                   ],
                   [
-                    184,
-                    120
+                    189,
+                    148
                   ]
                 ]
               },
@@ -2440,16 +2440,16 @@
                     76
                   ],
                   [
-                    250,
-                    88
+                    282,
+                    150
                   ],
                   [
-                    170,
-                    88
+                    228,
+                    206
                   ],
                   [
-                    118,
-                    125
+                    150,
+                    205
                   ],
                   [
                     85,
@@ -2472,15 +2472,15 @@
                 "id": "o4",
                 "t": "o",
                 "n": "4",
-                "x": 160,
-                "y": 115
+                "x": 166,
+                "y": 134
               },
               {
                 "id": "o2",
                 "t": "o",
                 "n": "2",
-                "x": 184,
-                "y": 120
+                "x": 189,
+                "y": 148
               },
               {
                 "id": "o3",
@@ -2510,8 +2510,8 @@
                 "t": "cut",
                 "pts": [
                   [
-                    184,
-                    120
+                    189,
+                    148
                   ],
                   [
                     330,
@@ -2552,8 +2552,8 @@
                 "id": "o4",
                 "t": "o",
                 "n": "4",
-                "x": 160,
-                "y": 115
+                "x": 166,
+                "y": 134
               },
               {
                 "id": "o2",
@@ -2612,12 +2612,12 @@
                 "t": "screen",
                 "pts": [
                   [
-                    160,
-                    115
+                    166,
+                    134
                   ],
                   [
                     135,
-                    175
+                    185
                   ],
                   [
                     112,
