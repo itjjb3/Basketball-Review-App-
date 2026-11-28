@@ -1,0 +1,2223 @@
+{
+  "version": 1,
+  "team": {
+    "name": "Baldwin Varsity",
+    "season": "2026–27"
+  },
+  "items": [
+    {
+      "id": "racker",
+      "kind": "position",
+      "name": "Racker",
+      "call": "",
+      "summary": "Our name for the point guard. Shown as 1 in our diagrams.",
+      "keys": [
+        "First objective: RACK IT. Beat everyone to the rim.",
+        "Coast to coast or off an outlet",
+        "Initiate the Offense"
+      ],
+      "reads": [],
+      "updated": "2026-11-18"
+    },
+    {
+      "id": "locks",
+      "kind": "position",
+      "name": "Locks",
+      "call": "",
+      "summary": "Usually our 2 and 3. Locks live in the corners.",
+      "keys": [
+        "SPRINT to the corners at the start of every offensive possession",
+        "Stay LOCKED in the corner until you're involved in an action"
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "diagram": {
+        "court": "half",
+        "frames": [
+          {
+            "tokens": [
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 80,
+                "y": 400
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 420,
+                "y": 400
+              }
+            ],
+            "strokes": [
+              {
+                "id": "lk1",
+                "t": "cut",
+                "pts": [
+                  [
+                    80,
+                    400
+                  ],
+                  [
+                    44,
+                    230
+                  ],
+                  [
+                    30,
+                    44
+                  ]
+                ]
+              },
+              {
+                "id": "lk2",
+                "t": "cut",
+                "pts": [
+                  [
+                    420,
+                    400
+                  ],
+                  [
+                    456,
+                    230
+                  ],
+                  [
+                    470,
+                    44
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 30,
+                "y": 44
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 470,
+                "y": 44
+              }
+            ],
+            "strokes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dragon",
+      "kind": "position",
+      "name": "Dragon",
+      "call": "",
+      "summary": "Usually a 4, or someone who gets downhill well. Shown as 5 in our diagrams. Our inbounder and trailer.",
+      "keys": [
+        "ALWAYS INBOUNDS THE BALL, NO MATTER WHAT, IN ALL SITUATIONS",
+        "DRAGS behind the play as the trailer",
+        "Stays available for the Racker",
+        "Can initiate triggers"
+      ],
+      "reads": [],
+      "updated": "2026-11-18"
+    },
+    {
+      "id": "rabbit",
+      "kind": "position",
+      "name": "Rabbit",
+      "call": "",
+      "summary": "Our big, shown as 4 in our diagrams. Sprints the center lane in transition and works between 8 spots in the half court.",
+      "keys": [
+        "Transition: SPRINT the center lane to the rabbit hole (either block)",
+        "Half court spots: each dunker spot, each block, each elbow, the nail and the top of the key"
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "diagram": {
+        "court": "half",
+        "frames": [
+          {
+            "tokens": [
+              {
+                "id": "cone-dunker-l",
+                "t": "cone",
+                "n": "",
+                "x": 140,
+                "y": 36
+              },
+              {
+                "id": "cone-dunker-r",
+                "t": "cone",
+                "n": "",
+                "x": 360,
+                "y": 36
+              },
+              {
+                "id": "cone-block-l",
+                "t": "cone",
+                "n": "",
+                "x": 175,
+                "y": 76
+              },
+              {
+                "id": "cone-block-r",
+                "t": "cone",
+                "n": "",
+                "x": 325,
+                "y": 76
+              },
+              {
+                "id": "cone-elbow-l",
+                "t": "cone",
+                "n": "",
+                "x": 190,
+                "y": 190
+              },
+              {
+                "id": "cone-elbow-r",
+                "t": "cone",
+                "n": "",
+                "x": 310,
+                "y": 190
+              },
+              {
+                "id": "cone-nail",
+                "t": "cone",
+                "n": "",
+                "x": 250,
+                "y": 190
+              },
+              {
+                "id": "cone-top",
+                "t": "cone",
+                "n": "",
+                "x": 250,
+                "y": 256
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 250,
+                "y": 410
+              }
+            ],
+            "strokes": [
+              {
+                "id": "rb1",
+                "t": "cut",
+                "pts": [
+                  [
+                    250,
+                    410
+                  ],
+                  [
+                    252,
+                    300
+                  ],
+                  [
+                    290,
+                    160
+                  ],
+                  [
+                    325,
+                    78
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "cone-dunker-l",
+                "t": "cone",
+                "n": "",
+                "x": 140,
+                "y": 36
+              },
+              {
+                "id": "cone-dunker-r",
+                "t": "cone",
+                "n": "",
+                "x": 360,
+                "y": 36
+              },
+              {
+                "id": "cone-block-l",
+                "t": "cone",
+                "n": "",
+                "x": 175,
+                "y": 76
+              },
+              {
+                "id": "cone-block-r",
+                "t": "cone",
+                "n": "",
+                "x": 325,
+                "y": 76
+              },
+              {
+                "id": "cone-elbow-l",
+                "t": "cone",
+                "n": "",
+                "x": 190,
+                "y": 190
+              },
+              {
+                "id": "cone-elbow-r",
+                "t": "cone",
+                "n": "",
+                "x": 310,
+                "y": 190
+              },
+              {
+                "id": "cone-nail",
+                "t": "cone",
+                "n": "",
+                "x": 250,
+                "y": 190
+              },
+              {
+                "id": "cone-top",
+                "t": "cone",
+                "n": "",
+                "x": 250,
+                "y": 256
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 325,
+                "y": 78
+              }
+            ],
+            "strokes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "power",
+      "kind": "formation",
+      "name": "Power",
+      "call": "“Power”",
+      "summary": "1 at the top, 4 and 5 at the elbows, 2 and 3 in the corners. Our base look for half-court sets.",
+      "keys": [
+        "Elbows sit at the free-throw line extended, not below it",
+        "Corners stay in the corner until the ball moves",
+        "1 brings it to the top with a live dribble"
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "diagram": {
+        "court": "half",
+        "frames": [
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 250,
+                "y": 285
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 190,
+                "y": 190
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 310,
+                "y": 190
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 30,
+                "y": 32
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 470,
+                "y": 32
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 263,
+                "y": 273
+              }
+            ],
+            "strokes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "4-out",
+      "kind": "formation",
+      "name": "4-Out",
+      "call": "",
+      "summary": "Four out, one in. Racker and Dragon in the slots, Locks in both corners, Rabbit on the block.",
+      "keys": [
+        "Racker (1): left slot with the ball",
+        "Dragon (5): right slot, the trailer",
+        "Locks (2 and 3): LOCKED in the corners",
+        "Rabbit (4): ball-side block"
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "diagram": {
+        "court": "half",
+        "frames": [
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 175,
+                "y": 272
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 188,
+                "y": 260
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 325,
+                "y": 272
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 30,
+                "y": 42
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 470,
+                "y": 42
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 175,
+                "y": 76
+              }
+            ],
+            "strokes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "5-out",
+      "kind": "formation",
+      "name": "5-Out",
+      "call": "“Five” — open hand",
+      "summary": "All five outside the arc: top, both wings, both corners. Opens the lane for drives, cuts and paint touches.",
+      "keys": [
+        "15 to 18 feet between teammates",
+        "Wings set at the free-throw line extended",
+        "Fill the spot a cutter leaves"
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "example": true,
+      "diagram": {
+        "court": "half",
+        "frames": [
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 250,
+                "y": 285
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 415,
+                "y": 215
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 85,
+                "y": 215
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 470,
+                "y": 32
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 30,
+                "y": 32
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 263,
+                "y": 273
+              }
+            ],
+            "strokes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "twirl",
+      "kind": "action",
+      "name": "Twirl",
+      "call": "“Twirl”",
+      "summary": "Our ball screen (PNR), set by the Rabbit. The Rabbit rolls. Twirl and Get are interchangeable.",
+      "keys": [
+        "Called on its own, Twirl runs on the ball side with whoever has the ball and the Rabbit",
+        "Ball handler: get to the nail to simulate the drive, then swing it to the other slot",
+        "Screener: sprint in, wide base, hold until contact",
+        "Handler: set your man up first, then go shoulder to hip",
+        "Screener rolls on the handler's second dribble",
+        "Handler reads the big's defender: hedge = pocket pass, drop = pull-up"
+      ],
+      "reads": [
+        "They switch → screener seals the smaller man and posts",
+        "Help comes from the corner → kick to the corner",
+        "Big's man jumps out high → reject the screen and go the other way"
+      ],
+      "updated": "2026-11-18",
+      "rule": "twirl"
+    },
+    {
+      "id": "rub",
+      "kind": "action",
+      "name": "Rub",
+      "call": "“Rub”",
+      "summary": "A DHO to the ball-side guard. The ball handler dribbles at the ball-side Lock, the Lock comes up to take the handoff, and the handler fills the corner. Goes into a Twirl or Get.",
+      "keys": [
+        "Whoever hands the ball off fills to the corner",
+        "Backside: down screen away from the ball to keep the defense engaged, unless we came out of a trigger (its down screen is the backside action)",
+        "Next: Twirl or Get with the Rabbit"
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "rule": "rub"
+    },
+    {
+      "id": "twist",
+      "kind": "action",
+      "name": "Twist",
+      "call": "“Twist”",
+      "summary": "Pass from the slot to the Lock. The passer rides up the lane line and fills the corner, and the Lock fills the slot with the ball. Goes into a Twirl or Get.",
+      "keys": [
+        "Passer: ride up the lane line and fill the corner",
+        "Lock: fill the slot with the ball",
+        "Backside: down screen away from the ball to keep the defense engaged, unless we came out of a trigger (its down screen is the backside action)",
+        "Next: Twirl or Get with the Rabbit"
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "rule": "twist"
+    },
+    {
+      "id": "zoom",
+      "kind": "action",
+      "name": "Zoom",
+      "call": "“Zoom”",
+      "summary": "A down screen into a handoff (Rub).",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18",
+      "diagram": {
+        "court": "half",
+        "frames": [
+          {
+            "tokens": [
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 315,
+                "y": 194
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 328,
+                "y": 182
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 191,
+                "y": 191
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 46,
+                "y": 114
+              }
+            ],
+            "strokes": [
+              {
+                "id": "z1",
+                "t": "screen",
+                "pts": [
+                  [
+                    191,
+                    191
+                  ],
+                  [
+                    140,
+                    172
+                  ],
+                  [
+                    92,
+                    138
+                  ]
+                ]
+              },
+              {
+                "id": "z2",
+                "t": "dribble",
+                "pts": [
+                  [
+                    315,
+                    194
+                  ],
+                  [
+                    272,
+                    190
+                  ],
+                  [
+                    232,
+                    194
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 232,
+                "y": 194
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 245,
+                "y": 182
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 92,
+                "y": 138
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 46,
+                "y": 114
+              }
+            ],
+            "strokes": [
+              {
+                "id": "z3",
+                "t": "cut",
+                "pts": [
+                  [
+                    46,
+                    114
+                  ],
+                  [
+                    62,
+                    150
+                  ],
+                  [
+                    150,
+                    214
+                  ],
+                  [
+                    281,
+                    246
+                  ]
+                ]
+              },
+              {
+                "id": "z4",
+                "t": "handoff",
+                "pts": [
+                  [
+                    232,
+                    194
+                  ],
+                  [
+                    281,
+                    246
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 232,
+                "y": 194
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 92,
+                "y": 138
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 281,
+                "y": 246
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 294,
+                "y": 234
+              }
+            ],
+            "strokes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pirate",
+      "kind": "action",
+      "name": "Pirate",
+      "call": "“Pirate”",
+      "summary": "Iso post up.",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18"
+    },
+    {
+      "id": "swing",
+      "kind": "action",
+      "name": "Swing",
+      "call": "“Swing”",
+      "summary": "A pass that switches sides: slot to slot, continuing the direction the ball was moving.",
+      "keys": [
+        "Usually slot to slot",
+        "From a wing or corner: to the first man on the other side (a same-side pass is a Kick)",
+        "Keep going the same direction the ball was moving"
+      ],
+      "reads": [],
+      "updated": "2026-11-19",
+      "rule": "swing"
+    },
+    {
+      "id": "skip",
+      "kind": "action",
+      "name": "Skip",
+      "call": "“Skip”",
+      "summary": "Skip pass, usually from one side to the other. The pass skips a perimeter player and goes to the next one.",
+      "keys": [
+        "If there's no one to skip to, there's no skip",
+        "Skip to a Lock: the Lock rises with the ball",
+        "The player who was skipped runs the lane line and fills back to the corner",
+        "Out of a drive: across to the weak-side corner or the open man; the driver spaces back out"
+      ],
+      "reads": [],
+      "updated": "2026-11-20",
+      "rule": "skip"
+    },
+    {
+      "id": "back-to-you",
+      "kind": "action",
+      "name": "Back to You",
+      "call": "“Back to you”",
+      "summary": "Pass it back to the player who passed it to you.",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18",
+      "rule": "back"
+    },
+    {
+      "id": "get",
+      "kind": "action",
+      "name": "Get",
+      "call": "“Get”",
+      "summary": "Pass into a DHO (Rub) back to the passer, run with the Rabbit. Twirl and Get are interchangeable.",
+      "keys": [
+        "Rabbit: flash to the ball-side elbow if you're not there",
+        "Pass to the Rabbit, then go get it back",
+        "Ball handler: get to the nail to simulate the drive, then swing it to the other slot",
+        "Rabbit: hand it back, then roll to the rim"
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "rule": "get"
+    },
+    {
+      "id": "post-entry",
+      "kind": "action",
+      "name": "Post Entry",
+      "call": "“Post”",
+      "summary": "Post entry pass to the nearest teammate in the paint.",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18",
+      "rule": "post-entry"
+    },
+    {
+      "id": "continuity",
+      "kind": "action",
+      "name": "Continuity",
+      "call": "",
+      "summary": "When added to the call bar, the actions keep repeating, moving the ball side to side when they can.",
+      "keys": [
+        "Repeats the actions only. Triggers like 5 Thru don't repeat.",
+        "Rub and Twist run their backside down screen on each repeat",
+        "Run it keeps the possession going until you pause"
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "rule": "continuity"
+    },
+    {
+      "id": "drive",
+      "kind": "action",
+      "name": "Drive",
+      "call": "",
+      "summary": "Attack the paint off the dribble. On the whiteboard he drives left, the way Lock Left forces him, so you can see our help: Wall steps up, Bear fills, Gap snipes and grabs.",
+      "keys": [
+        "Get to the edge of the paint",
+        "Eyes up for the kick"
+      ],
+      "reads": [],
+      "updated": "2026-11-19",
+      "rule": "drive"
+    },
+    {
+      "id": "kick-out",
+      "kind": "action",
+      "name": "Kick",
+      "call": "“Kick”",
+      "summary": "A same-side pass: slot to corner, wing to corner, or out of a drive to the open shooter on that side.",
+      "keys": [
+        "Same side of the floor",
+        "Out of a drive: the driver spaces back out"
+      ],
+      "reads": [],
+      "updated": "2026-11-19",
+      "rule": "kick"
+    },
+    {
+      "id": "denied-backdoor",
+      "kind": "trigger",
+      "name": "5 THRU",
+      "call": "“5 Thru”",
+      "summary": "5 runs through to the left wing and down-screens for 3. 3 comes off the screen toward the sideline to the left slot: backside action to keep the defense engaged away from the ball.",
+      "keys": [
+        "Step 1: 5 runs through from the right side to the left wing and down-screens for 3. 1 dribbles over to the right wing. 4 flashes from the left block to the right elbow.",
+        "Step 2: 3 comes off the screen toward the sideline to the left slot. Backside action to keep the defense engaged away from the ball. The ball stays with 1.",
+        "The Thru's down screen is our backside action. Going into a Rub or Twist, no extra backside screen."
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "diagram": {
+        "court": "half",
+        "frames": [
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 105,
+                "y": 369
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 473,
+                "y": 51
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 27,
+                "y": 31
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 169,
+                "y": 79
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 441,
+                "y": 383
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 105,
+                "y": 370
+              }
+            ],
+            "strokes": [
+              {
+                "id": "s80ix3nt",
+                "t": "cut",
+                "pts": [
+                  [
+                    441,
+                    383
+                  ],
+                  [
+                    326.7,
+                    352.2
+                  ],
+                  [
+                    212.2,
+                    302.2
+                  ],
+                  [
+                    82.1,
+                    196.6
+                  ]
+                ]
+              },
+              {
+                "id": "sqr02wga",
+                "t": "screen",
+                "pts": [
+                  [
+                    82.1,
+                    196.6
+                  ],
+                  [
+                    40.9,
+                    113.2
+                  ]
+                ]
+              },
+              {
+                "id": "s8mh9vzd",
+                "t": "dribble",
+                "pts": [
+                  [
+                    105,
+                    370
+                  ],
+                  [
+                    186.6,
+                    326.7
+                  ],
+                  [
+                    386.8,
+                    267.7
+                  ]
+                ]
+              },
+              {
+                "id": "spnfnrhs",
+                "t": "cut",
+                "pts": [
+                  [
+                    169,
+                    79
+                  ],
+                  [
+                    165.5,
+                    99.8
+                  ],
+                  [
+                    187.7,
+                    118.7
+                  ],
+                  [
+                    307.8,
+                    189.9
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 387,
+                "y": 268
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 473,
+                "y": 51
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 27,
+                "y": 31
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 308,
+                "y": 190
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 41,
+                "y": 113
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 400,
+                "y": 256
+              }
+            ],
+            "strokes": [
+              {
+                "id": "t5cut",
+                "t": "cut",
+                "pts": [
+                  [
+                    27,
+                    31
+                  ],
+                  [
+                    23,
+                    113
+                  ],
+                  [
+                    60,
+                    170
+                  ],
+                  [
+                    172,
+                    268
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 387,
+                "y": 268
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 473,
+                "y": 51
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 172,
+                "y": 268
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 308,
+                "y": 190
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 41,
+                "y": 113
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 400,
+                "y": 256
+              }
+            ],
+            "strokes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "baseline-drive-lift",
+      "kind": "trigger",
+      "name": "1 THRU",
+      "call": "“1 Thru”",
+      "summary": "1 swings it to 5, then runs through and down-screens for 2. 2 comes off the screen toward the sideline to the right slot: backside action to keep the defense engaged away from the ball.",
+      "keys": [
+        "Step 1: 1 passes to 5 on the right side. 4 crosses the lane to the right block.",
+        "Step 2: 1 runs through and down-screens for 2 in the right corner. 5 dribbles back to the left wing. 4 flashes to the left elbow.",
+        "Step 3: 2 comes off the screen toward the sideline to the right slot. Backside action to keep the defense engaged away from the ball. The ball stays with 5.",
+        "The Thru's down screen is our backside action. Going into a Rub or Twist, no extra backside screen."
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "diagram": {
+        "court": "half",
+        "frames": [
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 80,
+                "y": 336
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 472,
+                "y": 38
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 22,
+                "y": 27
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 178,
+                "y": 87
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 421,
+                "y": 322
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 83,
+                "y": 334
+              }
+            ],
+            "strokes": [
+              {
+                "id": "si5o7ldl",
+                "t": "pass",
+                "pts": [
+                  [
+                    83,
+                    334
+                  ],
+                  [
+                    421,
+                    322
+                  ]
+                ]
+              },
+              {
+                "id": "slbtz77q",
+                "t": "cut",
+                "pts": [
+                  [
+                    178,
+                    87
+                  ],
+                  [
+                    256.7,
+                    58.8
+                  ],
+                  [
+                    321.2,
+                    71.9
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 80,
+                "y": 336
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 472,
+                "y": 38
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 22,
+                "y": 27
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 321,
+                "y": 72
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 421,
+                "y": 322
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 434,
+                "y": 310
+              }
+            ],
+            "strokes": [
+              {
+                "id": "skpyr8en",
+                "t": "cut",
+                "pts": [
+                  [
+                    80,
+                    336
+                  ],
+                  [
+                    275.8,
+                    306.4
+                  ],
+                  [
+                    353.4,
+                    250.7
+                  ]
+                ]
+              },
+              {
+                "id": "s650ir3c",
+                "t": "screen",
+                "pts": [
+                  [
+                    353.4,
+                    250.7
+                  ],
+                  [
+                    404.7,
+                    193.6
+                  ],
+                  [
+                    447.2,
+                    110
+                  ]
+                ]
+              },
+              {
+                "id": "sn2ebmu1",
+                "t": "dribble",
+                "pts": [
+                  [
+                    421,
+                    322
+                  ],
+                  [
+                    412.1,
+                    310.8
+                  ],
+                  [
+                    331.4,
+                    313.8
+                  ],
+                  [
+                    195.2,
+                    287.4
+                  ],
+                  [
+                    98.4,
+                    285.9
+                  ],
+                  [
+                    58.9,
+                    268.3
+                  ],
+                  [
+                    41.3,
+                    243.4
+                  ]
+                ]
+              },
+              {
+                "id": "s88tb28m",
+                "t": "cut",
+                "pts": [
+                  [
+                    321,
+                    72
+                  ],
+                  [
+                    199.6,
+                    183.3
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 447,
+                "y": 110
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 472,
+                "y": 38
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 22,
+                "y": 27
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 200,
+                "y": 183
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 41,
+                "y": 243
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 54,
+                "y": 231
+              }
+            ],
+            "strokes": [
+              {
+                "id": "t1cut",
+                "t": "cut",
+                "pts": [
+                  [
+                    472,
+                    38
+                  ],
+                  [
+                    465,
+                    110
+                  ],
+                  [
+                    440,
+                    170
+                  ],
+                  [
+                    328,
+                    268
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 447,
+                "y": 110
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 328,
+                "y": 268
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 22,
+                "y": 27
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 200,
+                "y": 183
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 41,
+                "y": 243
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 54,
+                "y": 231
+              }
+            ],
+            "strokes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pitch",
+      "kind": "trigger",
+      "name": "Pitch",
+      "call": "“Pitch”",
+      "summary": "The Racker hands the ball off to the Dragon at the top of the key, right into actions.",
+      "keys": [
+        "Racker: dribble at the top and hand it off to the Dragon",
+        "Dragon: come over the top of the Racker, take it on his outside shoulder and turn the corner downhill",
+        "Racker: then down-screen for the Lock on the side the Dragon came from; the Lock comes off toward the sideline to the slot and the Racker replaces to the corner",
+        "Its down screen is our backside action. Going into a Rub or Twist, no extra backside screen.",
+        "Right into actions"
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "rule": "pitch"
+    },
+    {
+      "id": "switch",
+      "kind": "trigger",
+      "name": "Switch",
+      "call": "“Switch” or “Swing Pitch”",
+      "summary": "Or Swing Pitch. The Racker swings it to the Dragon, the Dragon comes over and pitches it back to the Racker at the top of the key, right into actions.",
+      "keys": [
+        "Racker: swing it to the Dragon, then come back over the top of him, take it on his outside shoulder and turn the corner downhill",
+        "Dragon: come over and pitch it back to the Racker",
+        "Dragon: then down-screen for the Lock on the side the Racker came from; the Lock comes off toward the sideline to the slot and the Dragon replaces to the corner",
+        "Its down screen is our backside action. Going into a Rub or Twist, no extra backside screen.",
+        "Right into actions"
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "rule": "switch"
+    },
+    {
+      "id": "power-zoom",
+      "kind": "set",
+      "name": "Power Zoom",
+      "call": "“Power Zoom”",
+      "summary": "From Power, 1 swings it to 4 and cuts through, then we run Zoom: 5 down-screens for 3, and 3 comes off it into a handoff from 4 and attacks the rim.",
+      "keys": [
+        "Step 1: 1 dribbles to the left wing. 3 lifts out of the corner.",
+        "Step 2: 1 passes to 4 at the right elbow and cuts through to the right corner. 2 runs the baseline to the left corner.",
+        "Step 3: 5 down-screens for 3. 4 dribbles at 3 and hands it off (Rub).",
+        "Step 4: 3 attacks the rim. 5 dives to the baseline. 4 spaces to the left wing."
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "diagram": {
+        "court": "half",
+        "frames": [
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 268,
+                "y": 387
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 470,
+                "y": 42
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 29,
+                "y": 42
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 315,
+                "y": 194
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 191,
+                "y": 191
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 261,
+                "y": 388
+              }
+            ],
+            "strokes": [
+              {
+                "id": "s5c1yd54",
+                "t": "dribble",
+                "pts": [
+                  [
+                    261,
+                    388
+                  ],
+                  [
+                    161.2,
+                    311.6
+                  ]
+                ]
+              },
+              {
+                "id": "sjqznc34",
+                "t": "cut",
+                "pts": [
+                  [
+                    32.3,
+                    58.6
+                  ],
+                  [
+                    46.2,
+                    113.5
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 161,
+                "y": 312
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 470,
+                "y": 42
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 46,
+                "y": 114
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 315,
+                "y": 194
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 191,
+                "y": 191
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 174,
+                "y": 300
+              }
+            ],
+            "strokes": [
+              {
+                "id": "s1vawiea",
+                "t": "pass",
+                "pts": [
+                  [
+                    161,
+                    312
+                  ],
+                  [
+                    319.8,
+                    187
+                  ]
+                ]
+              },
+              {
+                "id": "s4725nbk",
+                "t": "cut",
+                "pts": [
+                  [
+                    470,
+                    42
+                  ],
+                  [
+                    232.5,
+                    23
+                  ],
+                  [
+                    32.3,
+                    33.7
+                  ]
+                ]
+              },
+              {
+                "id": "slsaop26",
+                "t": "cut",
+                "pts": [
+                  [
+                    177.2,
+                    308.8
+                  ],
+                  [
+                    250.6,
+                    277.5
+                  ],
+                  [
+                    323,
+                    214.7
+                  ],
+                  [
+                    352.8,
+                    82.7
+                  ],
+                  [
+                    459.3,
+                    60.3
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 459,
+                "y": 60
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 32,
+                "y": 34
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 46,
+                "y": 114
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 315,
+                "y": 194
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 191,
+                "y": 191
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 328,
+                "y": 182
+              }
+            ],
+            "strokes": [
+              {
+                "id": "s99xax2x",
+                "t": "screen",
+                "pts": [
+                  [
+                    178.2,
+                    201.3
+                  ],
+                  [
+                    132.4,
+                    190.2
+                  ],
+                  [
+                    89.8,
+                    135.9
+                  ]
+                ]
+              },
+              {
+                "id": "s8lzqlbk",
+                "t": "cut",
+                "pts": [
+                  [
+                    51.5,
+                    132.1
+                  ],
+                  [
+                    174,
+                    217.9
+                  ],
+                  [
+                    281.5,
+                    245.6
+                  ]
+                ]
+              },
+              {
+                "id": "sjcagbxz",
+                "t": "dribble",
+                "pts": [
+                  [
+                    315,
+                    194
+                  ],
+                  [
+                    229.3,
+                    194.5
+                  ]
+                ]
+              },
+              {
+                "id": "s7wog4xd",
+                "t": "handoff",
+                "pts": [
+                  [
+                    229.3,
+                    194.5
+                  ],
+                  [
+                    281.5,
+                    245.6
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 459,
+                "y": 60
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 32,
+                "y": 34
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 282,
+                "y": 246
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 229,
+                "y": 194
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 90,
+                "y": 136
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 295,
+                "y": 234
+              }
+            ],
+            "strokes": [
+              {
+                "id": "sw5q4vsq",
+                "t": "dribble",
+                "pts": [
+                  [
+                    282,
+                    246
+                  ],
+                  [
+                    320.9,
+                    174.2
+                  ],
+                  [
+                    328.3,
+                    97.6
+                  ],
+                  [
+                    318.8,
+                    75.2
+                  ],
+                  [
+                    291.1,
+                    64.6
+                  ]
+                ]
+              },
+              {
+                "id": "swucbmal",
+                "t": "cut",
+                "pts": [
+                  [
+                    100.5,
+                    119.3
+                  ],
+                  [
+                    130.3,
+                    55
+                  ]
+                ]
+              },
+              {
+                "id": "s0hdvqg2",
+                "t": "cut",
+                "pts": [
+                  [
+                    229,
+                    194
+                  ],
+                  [
+                    107.9,
+                    213.6
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 459,
+                "y": 60
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 32,
+                "y": 34
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 291,
+                "y": 65
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 108,
+                "y": 214
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 130,
+                "y": 55
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 304,
+                "y": 53
+              }
+            ],
+            "strokes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "lock-left",
+      "kind": "defense",
+      "name": "Lock Left",
+      "call": "",
+      "summary": "Our defensive system. A style of defense centered around forcing offenses LEFT, with the goal of them making decisions and passes using their left hand.",
+      "keys": [
+        "NO RIGHT HAND DRIVES",
+        "NO OPEN CATCH AND SHOOT THREES"
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "rule": "lock-left"
+    },
+    {
+      "id": "advantage-basketball",
+      "kind": "concept",
+      "name": "Advantage Basketball",
+      "call": "“Keep it!”",
+      "summary": "Once we create an advantage — we beat a man, or the defense has to help — the next action has to keep it. Drive, kick, swing. Don't hold it.",
+      "keys": [
+        "Catch with your feet ready to shoot, drive or pass",
+        "Make your decision in half a second",
+        "A good shot now beats a great shot later only if the advantage is gone"
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "example": true
+    },
+    {
+      "id": "paint-touch",
+      "kind": "principle",
+      "name": "Paint Touch Before a Three",
+      "call": "",
+      "summary": "Get the ball into the paint, by a drive or a post feed, before we take a three. Kick-out threes are our best threes.",
+      "keys": [
+        "Drive or post feed first",
+        "Exception: a wide-open catch-and-shoot in transition"
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "example": true
+    },
+    {
+      "id": "sprint-back",
+      "kind": "principle",
+      "name": "Sprint Back, Talk Early",
+      "call": "“Back!”",
+      "summary": "When the shot goes up, the guards sprint back. Stop the ball, protect the rim, then match up. Everyone talks.",
+      "keys": [
+        "First back takes the rim",
+        "Second back stops the ball",
+        "Point and call out who you have"
+      ],
+      "reads": [],
+      "updated": "2026-11-18",
+      "example": true
+    },
+    {
+      "id": "on-ball-shade",
+      "kind": "term",
+      "name": "On Ball Shade",
+      "call": "",
+      "summary": "The on-ball defender is ALWAYS forcing the ball to JAIL (the left corner).",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18"
+    },
+    {
+      "id": "gnaw",
+      "kind": "term",
+      "name": "Gnaw",
+      "call": "",
+      "summary": "On-ball pressure, staying connected to the hip even when beaten by a step.",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18"
+    },
+    {
+      "id": "attack-the-hip",
+      "kind": "term",
+      "name": "Attack the Hip",
+      "call": "",
+      "summary": "On closeouts we are always attacking the ball handler's RIGHT HIP (the defender's left), with active high hands for deflections in the passing lanes and contests on shots.",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18"
+    },
+    {
+      "id": "wolf",
+      "kind": "term",
+      "name": "Wolf",
+      "call": "",
+      "summary": "Wolf is the defender pressuring the point guard full court and making them bring it up on the left side.",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18"
+    },
+    {
+      "id": "tiger",
+      "kind": "term",
+      "name": "Tiger",
+      "call": "",
+      "summary": "Tiger is the secondary press defender, usually guarding the inbounder. Also forcing the ball to cross half court on the left.",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18"
+    },
+    {
+      "id": "snipe-and-grab",
+      "kind": "term",
+      "name": "Snipe and Grab",
+      "call": "",
+      "summary": "Defensive term for stunting off ball and trying to steal the kick-out on a drive.",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18"
+    },
+    {
+      "id": "scram",
+      "kind": "term",
+      "name": "Scram",
+      "call": "",
+      "summary": "SWITCH. Usually in transition or deficit situations.",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18"
+    },
+    {
+      "id": "gap",
+      "kind": "term",
+      "name": "Gap",
+      "call": "",
+      "summary": "The Gap defender is the first off-ball defender to the left, sitting in the GAP between the driving lane and the passing lane, looking to snipe and grab.",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18"
+    },
+    {
+      "id": "deny",
+      "kind": "term",
+      "name": "Deny",
+      "call": "",
+      "summary": "The Deny defender is the first off-ball defender to the right, hard denying any pass to the right and keeping the ball on the left side.",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18"
+    },
+    {
+      "id": "wall",
+      "kind": "term",
+      "name": "Wall",
+      "call": "",
+      "summary": "Wall is the paint help defender. As soon as they see a drive, they sprint to help OUTSIDE OF THE PAINT. Active hands and WALLING UP, staying on our feet.",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18"
+    },
+    {
+      "id": "bear",
+      "kind": "term",
+      "name": "Bear",
+      "call": "",
+      "summary": "The drop defender in help, filling the space left by the WALL going over to help on a drive.",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18"
+    },
+    {
+      "id": "hedge",
+      "kind": "term",
+      "name": "Hard Hedge",
+      "call": "",
+      "summary": "Any ball screen going RIGHT: the screener's man HARD HEDGES, jumping out to force the ball back LEFT, and the ball defender fights OVER the screen to get back to him. No switch.",
+      "keys": [
+        "Big: jump out hard into his path, then recover to the roller",
+        "On-ball: fight over the top of the screen and get back in front",
+        "The roll-side corner defender tags the roller until the big gets back",
+        "Beat the hedge (he keeps going right): the on-ball and the big recover, the roll-side corner tags the roller"
+      ],
+      "reads": [],
+      "updated": "2026-11-20"
+    },
+    {
+      "id": "contain",
+      "kind": "term",
+      "name": "Drop / Contain",
+      "call": "",
+      "summary": "Any ball screen going LEFT: the ball defender FORCES him INTO the screen and the big plays DROP / CONTAIN, staying between the ball and the rim. No switch.",
+      "keys": [
+        "On-ball: force him into the screen, then chase over the top on his back hip",
+        "Big: drop, between the ball and the rim and in front of the roller"
+      ],
+      "reads": [],
+      "updated": "2026-11-20"
+    },
+    {
+      "id": "kick",
+      "kind": "term",
+      "name": "Kick",
+      "call": "",
+      "summary": "A same-side pass: the ball stays on the side of the floor it's on.",
+      "keys": [
+        "On the whiteboard: Kick"
+      ],
+      "reads": [],
+      "updated": "2026-11-19",
+      "rule": "kick"
+    },
+    {
+      "id": "swing-pass",
+      "kind": "term",
+      "name": "Swing Pass",
+      "call": "“Swing”",
+      "summary": "A pass that switches the ball from one side of the floor to the other.",
+      "keys": [
+        "Usually slot to slot",
+        "Makes the defense move with the ball (the string)",
+        "On the whiteboard: Swing"
+      ],
+      "reads": [],
+      "updated": "2026-11-19",
+      "rule": "swing"
+    },
+    {
+      "id": "lift",
+      "kind": "term",
+      "name": "Lift",
+      "call": "",
+      "summary": "The corner player moves up to the wing when the ball is driven baseline.",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18",
+      "example": true
+    },
+    {
+      "id": "drift",
+      "kind": "term",
+      "name": "Drift",
+      "call": "",
+      "summary": "Slide along the arc away from a middle drive so you stay in the driver's sight line.",
+      "keys": [],
+      "reads": [],
+      "updated": "2026-11-18",
+      "example": true
+    }
+  ]
+}

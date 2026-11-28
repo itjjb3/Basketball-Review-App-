@@ -85,3 +85,7 @@ scripts/build.mjs   single-file builds in dist/
 ## Coming later
 
 - **Your Film Room**
+
+## Two teams
+
+JV and Varsity each have their own program: `data/program.json` (Baldwin JV) and `data/varsity.json` (Baldwin Varsity, the head coach's copy). `node scripts/build.mjs` builds both (`dist/artifact.html` and `dist/varsity-artifact.html` for claude.ai, plus a single-file `-install.html` of each). Each coach edits and saves in his own Claude copy; changes never cross over.
