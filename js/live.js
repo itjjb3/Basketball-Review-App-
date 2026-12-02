@@ -216,9 +216,14 @@
         Object.assign(L.cv, { [bigX]: "contain" });
       }
     } else if (sc.dir === "right") {
-      const rolled = dist(S, sc.spot) > 35;
-      const recover = rolled && dist(H, sc.spot) > 60;
-      big = recover ? add(S, mul(unit(sub(H, S)), 22)) : add(add(H, mul(dirH, 24)), mul(outward, 6));
+      // He hedges only while the handler is coming off the screen, then sprints back to his
+      // man: rolling, popping or still standing there.
+      const moved = dist(S, sc.spot) > 35;
+      const rolled = moved && dist(S, RIM) < dist(sc.spot, RIM) - 15;
+      const popped = moved && !rolled; // he moved off the screen, not toward the rim
+      const recover = dist(H, sc.spot) > (popped ? 25 : 38);
+      big = recover ? add(S, mul(unit(sub(H, S)), 20)) : add(add(H, mul(dirH, 24)), mul(outward, 6));
+      if (recover && bigX) L.sprint[bigX] = true;
       on = add(add(H, mul(dirH, -20)), mul(outward, 8));
       Object.assign(L.cv, { [onX]: "over", [bigX]: "hedge" });
       if (rolled && !recover) {
@@ -229,7 +234,13 @@
         if (tagX && out[tagX] && tagX !== onX && tagX !== bigX) out[tagX] = lerp(out[tagX], add(S, mul(unit(sub(H, S)), 18)), 0.6);
       }
     } else {
-      big = lerp(add(H, mul(toRim, 34)), S, 0.3); // the drop: between him and the rim, near the roller
+      const moved = dist(S, sc.spot) > 35;
+      const popped = moved && !(dist(S, RIM) < dist(sc.spot, RIM) - 15); // off the screen, not rolling
+      if (sc.used && popped && dist(H, sc.spot) > 25) {
+        // A pick and pop out of the drop: the big closes out to the popper.
+        big = add(S, mul(unit(sub(H, S)), 20));
+        if (bigX) L.sprint[bigX] = true;
+      } else big = lerp(add(H, mul(toRim, 34)), S, 0.3); // the drop: between him and the rim, near the roller
       on = add(H, mul(dirH, -22)); // chasing on his hip
       Object.assign(L.cv, sc.dir === "left" ? { [onX]: "force", [bigX]: "drop" } : { [bigX]: "contain" });
     }
@@ -246,6 +257,7 @@
     L.rotK = 0;
     L.rotR = null;
     L.cv = {};
+    L.sprint = {};
     L.bigX = null;
     const h = L.off[L.holder];
     if (!h || L.fly) return out;
@@ -316,8 +328,9 @@
       if (!t) return;
       const d = dist(P(x), t);
       if (d < 0.05) return void (L.vel[x.id] = 0);
-      let step = d * (1 - Math.exp(-dt / tau));
-      step = Math.min(step, top * dt);
+      const fast = L.sprint && L.sprint[x.id];
+      let step = d * (1 - Math.exp(-dt / (fast ? tau * 0.55 : tau)));
+      step = Math.min(step, (fast ? top * 1.5 : top) * dt);
       const u = [(t[0] - x.x) / d, (t[1] - x.y) / d];
       x.x += u[0] * step;
       x.y += u[1] * step;
@@ -559,7 +572,7 @@
   const clampPt = (q) => [clamp(q[0], 14, 486), clamp(q[1], 14, 470)];
   /* The ball handler uses the screen: over the top of it, then turn the corner toward the
      edge of the paint on the screen's side. */
-  function useScreen() {
+  function useScreen(then) {
     const sc = L.screen;
     const h = sc && L.off[sc.hid],
       sOn = sc && L.off[sc.sid];
@@ -569,6 +582,21 @@
     const top = add(S, mul(unit(sub(S, RIM)), 22));
     const through = unit(sub(S, H));
     moveAlong(h.id, [top, edgeToward(add(S, mul(through, 70)))]);
+    if (then) screenerGoes(sOn.id, then, 0.25);
+  }
+  /* The screener after the screen: pick and roll (to the rim) or pick and pop (to the arc). */
+  function screenerGoes(id, how, wait = 0) {
+    const o = L.off[id];
+    if (!o) return;
+    const S = P(o);
+    const s = sideOf(S);
+    if (how === "roll") return moveAlong(id, [lerp(S, SP.rim(s), 0.5), SP.rim(s)], null, wait);
+    const h = L.off[L.holder];
+    const H = h ? P(h) : S;
+    // Pop: back out to the open spot on the arc, away from where the ball is going.
+    const spots = [SP.slot(s), SP.wing(s), SP.slot(-s), [250, 285]].filter((q) => isOpen(q, id) && dist(q, H) > 70);
+    const to = spots.sort((a, b) => dist(a, S) - dist(b, S))[0] || add(S, mul(unit(sub(S, RIM)), 60));
+    moveAlong(id, [to], null, wait);
   }
   /* He rejects it: drives the other way (Lock Left plays it as a drive). */
   function rejectScreen() {
@@ -635,7 +663,8 @@
     },
     screen: (o) => ballScreen(o.id),
     roll: (o) => moveAlong(o.id, [lerp(P(o), SP.rim(sideOf(P(o))), 0.5), SP.rim(sideOf(P(o)))]),
-    pop: (o) => {
+    pop: (o) => screenerGoes(o.id, "pop"),
+    popOld: (o) => {
       const s = sideOf(P(o));
       const c = [SP.slot(s), SP.wing(s), SP.slot(-s)].filter((q) => isOpen(q, o.id)).sort((a, b) => dist(a, P(o)) - dist(b, P(o)))[0] || SP.slot(s);
       moveAlong(o.id, [c]);
@@ -700,11 +729,13 @@
     } else if (hasBall) {
       const onHim = L.screen && L.screen.hid === id;
       body = `<p class="lm-h">${esc(who(o))} · has the ball</p>
-        ${onHim ? `<p class="lm-g">The ball screen</p>${item("use", "Use the screen")}${item("reject", "Reject the screen")}` : ""}
+        ${onHim ? `<p class="lm-g">The ball screen</p>${item("use", "Use the screen")}${item("use:roll", "Use it · he rolls (pick and roll)")}${item("use:pop", "Use it · he pops (pick and pop)")}${item("reject", "Reject the screen")}` : ""}
         ${item("page:pass", "Pass to ›")}${item("page:call-middle", "Middle ball screen ›")}${item("page:call-side", "Side ball screen ›")}${item("page:dribble", "Dribble at ›")}`;
     } else {
       const screened = L.offScreen && L.offScreen.rid === id;
+      const screening = L.screen && L.screen.sid === id;
       body = `<p class="lm-h">${esc(who(o))}</p>
+        ${screening ? `<p class="lm-g">After the ball screen</p>${item("after:roll", "Pick and roll (roll to the rim)")}${item("after:pop", "Pick and pop (pop to the arc)")}` : ""}
         ${screened ? `<p class="lm-g">Read the screen</p>${item("read:take", "Take it (come off to the wing)")}${item("read:curl", "Curl it")}${item("read:back", "Back door (reject)")}` : ""}
         <p class="lm-g">Cuts</p>${item("basket", "Basket cut")}${item("elbow", "Flash to the elbow")}${item("nail", "Flash to the nail")}
         <p class="lm-g">Spacing</p>${item("lift", "Lift to the wing")}${item("drift", "Drift (toward the corner)")}${item("corner", "Fill the corner")}${item("slot", "Fill the slot")}
@@ -741,6 +772,8 @@
         if (act.startsWith("dribble:")) return dribbleAt(act.slice(8));
         if (act.startsWith("read:")) return offRead(id, act.slice(5));
         if (act === "use") return useScreen();
+        if (act.startsWith("use:")) return useScreen(act.slice(4));
+        if (act.startsWith("after:")) return screenerGoes(id, act.slice(6));
         if (act === "reject") return rejectScreen();
         if (ACTIONS[act]) ACTIONS[act](cur);
       })
@@ -865,6 +898,7 @@
     callScreen: ballScreen,
     useScreen,
     rejectScreen,
+    screenerGoes,
     offRead,
     dribbleAt,
     openMenu,
