@@ -16,8 +16,8 @@
   const wrap = (deg) => ((((deg + 180) % 360) + 360) % 360) - 180;
   const angTo = (a, b) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
   const HAND = [13, -12];
-  const DRIVE_IN = 165, // inside this (from the rim) after being outside: a drive
-    DRIVE_OUT = 175; // back out past this: the drive's over
+  const DRIVE_IN = 188, // inside this (from the rim) after being outside: a drive (just inside the arc: the Wall helps early)
+    DRIVE_OUT = 198; // back out past this: the drive's over
 
   const L = {
     start: null, // the lined-up picture: { court, tokens, holder, guard }
@@ -294,8 +294,12 @@
       try {
         const r = DF().respond(L.rot.snap, drive, offFrame());
         const k = clamp((dist(L.rot.from, RIM) - dH) / 60, 0, 1);
+        const early = r.early || [];
         r.ends.forEach((x) => {
-          if (out[x.id]) out[x.id] = lerp(out[x.id], [x.x, x.y], k);
+          // The Wall (early help) and the Bear (jumps in front) get there ahead of the drive.
+          const kk = early.includes(x.id) ? clamp(k * 2.2, 0, 1) : k;
+          if (out[x.id]) out[x.id] = lerp(out[x.id], [x.x, x.y], kk);
+          if (early.includes(x.id) && k > 0) L.sprint[x.id] = true;
         });
         if (k > 0.15) (r.snipe || []).forEach((id) => (L.cv[id] = "snipe"));
         L.rotR = r;
@@ -356,7 +360,7 @@
       const x = L.xs[id];
       let w = want[id];
       if (w == null) return;
-      if (id === wallX || id === L.bigX) w = angTo(P(x), ball);
+      if (id === wallX || id === L.bigX || (L.rotR && L.rotR.front === id && L.rotK > 0.3)) w = angTo(P(x), ball);
       else {
         const v = L.vel[id];
         if (v && v.s > 120) w = w + wrap(v.dir - w) * clamp((v.s - 120) / 140, 0, 1);

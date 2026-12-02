@@ -307,6 +307,11 @@
     const toward = (p) => (p && dist(p, X) > 0.5 ? unit(sub(p, X)) : null);
     let base = null,
       to = null;
+    if (x.front && B && !(h && o && o.id === h.id)) {
+      // Fronting (the Bear in front of the Wall's man): chest to the ball, his man on his back.
+      base = toward(B) || [0, 1];
+      return { job, base, to: null };
+    }
     if (job === "ball" && o) {
       const fh = unit(sub(RIM, P(o)));
       base = toward(P(o));
@@ -428,6 +433,20 @@
      f: the step the drive starts on (with our X's); next: the step after (where the
      offense ends up). Returns { strokes, ends }: our lines for this step, and our X's
      for the next step (each keeps his jobs as j). */
+  // In the paint (pad: count a strip just outside it as in, to keep a defender clearly out).
+  const inPaintP = (q, pad = 0) => q[0] > 190 - pad && q[0] < 310 + pad && q[1] < 190 + pad;
+  /* The point a fraction u of the way along a polyline. */
+  const alongPts = (pts, u) => {
+    const segs = [];
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) total += segs[segs.push(dist(pts[i - 1], pts[i])) - 1];
+    let want = Math.max(0, Math.min(1, u)) * total;
+    for (let i = 0; i < segs.length; i++) {
+      if (want <= segs[i] || i === segs.length - 1) return lerp(pts[i], pts[i + 1], segs[i] ? Math.min(1, want / segs[i]) : 1);
+      want -= segs[i];
+    }
+    return pts[pts.length - 1].slice();
+  };
   function respond(f, drive, next) {
     const js = jobsOf(f),
       jobs = roles(f),
@@ -554,9 +573,24 @@
           hh = true;
           break;
         }
-        case "step":
-          end = add(Dv, mul(toRimD, 36)); // the Wall stops the ball at the edge of the paint
+        case "step": {
+          // The Wall helps EARLY and OUTSIDE the paint: a body in front of the driver, in his
+          // path, so the drive never gets to the paint. (Already in the paint: just in front.)
+          const dl = dist(Dv, drive.from);
+          const dir = dl > 1 ? unit(sub(Dv, drive.from)) : toRimD;
+          const ahead = unit(add(dir, toRimD));
+          let best = null;
+          for (let a = 0; a <= 75 && !best; a += 5)
+            for (const sg of a ? [1, -1] : [1]) {
+              const q = add(Dv, mul(rot(ahead, a * sg), 24));
+              if (!inPaintP(q, 6)) {
+                best = q;
+                break;
+              }
+            }
+          end = inPaintP(Dv) || !best ? add(Dv, mul(ahead, 24)) : best;
           break;
+        }
         case "fill": {
           // The block or the middle: split the middle of the paint and the weak block (and the Wall's man in the post).
           const spots = [[250, 100], [250 + weak * 45, 78]];
@@ -568,7 +602,7 @@
           end = dropTo ? add(dropTo, mul(unit(sub(Dv, dropTo)), 28)) : X; // one step off the corner man, toward the ball
           break;
         case "tag":
-          end = tagTo ? add(tagTo, mul(unit(sub(Dv, tagTo)), 20)) : X; // on the Wall's man, ball side
+          end = tagTo ? add(tagTo, mul(unit(sub(Dv, tagTo)), 24)) : X; // jumps in FRONT of the Wall's man (fronts him, chest to the ball)
           break;
         case "pickup":
           end = add(add(Dv, mul(toRimD, 26)), mul(rightD, 10)); // the Gap steps up on the driver, shading his right hand
@@ -597,10 +631,15 @@
       if (keepJobs.length) nx.j = keepJobs.length === 1 ? keepJobs[0] : keepJobs;
       if (hh) nx.hh = true;
       if (move[x.id] === "snipe") nx.cv = "snipe";
+      delete nx.front;
+      if (move[x.id] === "tag" && tagTo) nx.front = true; // fronting: he faces the ball
       ends.push(nx);
     });
     const snipe = Object.keys(move).filter((k) => move[k] === "snipe");
-    return { strokes, ends, xout, scram, snipe };
+    // Who gets there first: the Wall (early help) and the Bear (jumps in front).
+    const early = Object.keys(move).filter((k) => move[k] === "step" || (move[k] === "tag" && tagTo));
+    const front = Object.keys(move).find((k) => move[k] === "tag" && tagTo) || null;
+    return { strokes, ends, xout, scram, snipe, early, front };
   }
 
   /* ---- ball screens: Hard Hedge, Drop, Contain ----
@@ -638,6 +677,7 @@
       const nx = { ...x, x: end[0], y: end[1] };
       delete nx.hh;
       delete nx.cv;
+      delete nx.front;
       delete nx.j;
       if (pl.jobs && pl.jobs.length) nx.j = pl.jobs.length === 1 ? pl.jobs[0] : pl.jobs;
       if (pl.hh) nx.hh = true;
@@ -1077,6 +1117,7 @@
         if (sr.closer) g.tokens = g.tokens.map((t) => (t.t === "x" && t.n === sr.closer ? { ...t, hh: true } : t));
       }
       if (r && r.snipe) g.tokens = g.tokens.map((t) => (r.snipe.includes(t.id) && !t.cv ? { ...t, cv: "snipe" } : t));
+      if (r && r.early && r.early.length) g.early = r.early.slice();
       if (r) {
         g.strokes.push(...r.strokes);
         if (rot) carryFrom = "rotation";
@@ -1145,6 +1186,8 @@
     let lastFace = null,
       lastPos = null,
       lastT = 0;
+    const earlyPts = {};
+    (from.strokes || []).forEach((s) => /^dz/.test(s.id || "") && s.pts && s.pts.length > 1 && (earlyPts[s.id.slice(2)] = s.pts));
     return function update(pos, t) {
       const w = smooth((t - 0.25) / 0.5);
       const at = (tk) => (pos[tk.id] ? { ...tk, x: pos[tk.id][0], y: pos[tk.id][1] } : tk);
@@ -1182,6 +1225,9 @@
             const most = dt * Math.max(900, gap / Math.max(1e-3, 1 - lastT));
             if (gap > most) q = lerp(was, q, most / gap);
           }
+        } else if (drive && Array.isArray(from.early) && from.early.includes(x.id) && earlyPts[x.id]) {
+          // The Wall helps early and the Bear jumps in front: they beat the driver there.
+          q = alongPts(earlyPts[x.id], smooth(t / 0.6));
         } else q = pos[x.id] || P(x);
         out[x.id] = q;
         const nx = { ...x, x: q[0], y: q[1] };
