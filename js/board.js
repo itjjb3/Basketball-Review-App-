@@ -990,6 +990,7 @@
         <button class="btn icon" data-act="next" aria-label="Next step" ${S.step >= n - 1 ? "disabled" : ""}>${icons.next}</button>
       </div>
       <button class="btn play" data-act="play" ${n < 2 ? "disabled" : ""}>${playing ? icons.pause + "<span>Pause</span>" : icons.play + "<span>Run it</span>"}</button>
+      <a class="btn live-btn" href="#live" title="Full-screen court for film: drag the offense and Lock Left reacts live">${icons.board}<span>Live</span></a>
       <button class="btn" data-act="add" title="Copy this step, with everyone moved to the end of their line">${icons.plus}<span>Next step</span></button>
       ${n > 1 ? `<button class="btn ghost" data-act="del">${icons.trash}<span>Delete step</span></button>` : ""}`;
     BH.$('[data-act="prev"]', el).addEventListener("click", () => goStep(S.step - 1));
@@ -1730,6 +1731,30 @@
     },
     queueOpen(id) {
       S.pendingOpen = id;
+    },
+    /* Live mode starts from the step on screen: the offense, who has the ball, and the
+       matchups at that step. With nobody on the floor, 4-Out. */
+    liveStart() {
+      if (!S.board) load();
+      let f = viewBoard(S.board).frames[S.step] || S.board.frames[0];
+      if (!(f.tokens || []).some((t) => t.t === "o")) {
+        const fo = BH.store.get("4-out");
+        if (fo && BH.hasDiagram(fo)) f = fo.diagram.frames[0];
+      }
+      const h = BH.engine.holder(f);
+      const guard = {};
+      (f.tokens || []).filter((t) => t.t === "x" && t.m && String(t.m) !== String(t.n)).forEach((x) => (guard[x.n] = String(x.m)));
+      return { court: S.board.court || "half", tokens: (f.tokens || []).filter((t) => t.t === "o" || t.t === "ball").map((t) => ({ ...t })), holder: h ? h.id : null, guard };
+    },
+    /* Load a scenario on the whiteboard (Lock Left on) and start Live from its first step. */
+    liveFromScenario(id) {
+      const sc = SCENARIOS.find((x) => x.id === id);
+      if (!sc) return null;
+      endEdit();
+      buildScenario(sc);
+      S.step = 0;
+      persist();
+      return BH.board.liveStart();
     },
     /* Edit an item's diagram next time the whiteboard shows (from Install or the playbook). */
     queueEdit(id) {

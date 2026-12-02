@@ -8,6 +8,7 @@
     { id: "board", label: "Whiteboard", icon: "board" },
     { id: "study", label: "Study", icon: "cards" },
     { id: "install", label: "Install", icon: "install", coach: true },
+    { id: "live", label: "Live", icon: "board", nav: false }, // full-screen court for film, from the whiteboard
   ];
   let current = null;
   let app, main;
@@ -39,7 +40,7 @@
   function renderNav() {
     const nav = BH.$(".nav", app);
     const view = viewFromHash();
-    nav.innerHTML = VIEWS.filter((v) => !v.coach || BH.store.isCoach)
+    nav.innerHTML = VIEWS.filter((v) => v.nav !== false && (!v.coach || BH.store.isCoach))
       .map((v) => `<a class="nav-link${view === v.id ? " on" : ""}" href="#${v.id}" ${view === v.id ? 'aria-current="page"' : ""}>${icons[v.icon]}<span>${v.label}</span></a>`)
       .join("");
     const pill = BH.$("#role-pill", app);
@@ -87,7 +88,7 @@
       if (first) {
         first = false;
         route();
-      } else if (current !== "board") {
+      } else if (current !== "board" && current !== "live") {
         // Re-render the current view so it shows the latest program.
         route(true);
       } else renderNav();

@@ -89,3 +89,7 @@ scripts/build.mjs   single-file builds in dist/
 ## Two teams
 
 JV and Varsity each have their own program: `data/program.json` (Baldwin JV) and `data/varsity.json` (Baldwin Varsity, the head coach's copy). `node scripts/build.mjs` builds both (`dist/artifact.html` and `dist/varsity-artifact.html` for claude.ai, plus a single-file `-install.html` of each). Each coach edits and saves in his own Claude copy; changes never cross over.
+
+## Live (film sessions)
+
+On the whiteboard, line up a situation (load a scenario and step to the moment) and tap **Live**. The court fills the screen (plug in or mirror to the TV). Drag the ball handler and Lock Left moves with him in real time: the string, and on a drive the rotation as deep as he's driven (Wall, Bear helping the helper, Gap's snipe and grab). Tap a teammate to pass: the X-out sticks after a rotation, everyone shifts and the catcher's man closes out. Drag off-ball players and their defenders and jobs shift too. Reset (R) goes back to the start, Scenarios starts any scenario live, Jobs / Lines show the job tags and matchups, Slow slows the defense down. Ball screens aren't played live yet.

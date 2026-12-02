@@ -863,6 +863,7 @@
     strokeMarkup,
     tokenMarkup,
     frameMarkup,
+    matchupMarkup,
     thumbSVG,
     assignPaths,
     advanceFrame,

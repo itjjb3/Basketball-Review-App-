@@ -718,3 +718,35 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .lib-group h3 small { font-weight: 600; letter-spacing: 0.04em; text-transform: none; color: var(--fg-muted); }
 .lib-sub { margin: 6px 0 4px; font-size: 0.78rem; font-weight: 600; color: var(--fg-muted); }
 .lib-item.k-scenario { cursor: pointer; }
+
+/* ---------- live: a full-screen court for film ---------- */
+body[data-view="live"] .topbar,
+body[data-view="live"] .nav,
+body[data-view="live"] .foot { display: none !important; }
+body[data-view="live"]::before { display: none; }
+body[data-view="live"] main { max-width: none; padding: 0; }
+.view-live {
+  height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr);
+  background: var(--court-apron);
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.live-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 8px max(12px, env(safe-area-inset-left, 0px)) 8px max(12px, env(safe-area-inset-right, 0px));
+  background: color-mix(in srgb, var(--surface) 92%, transparent); border-bottom: 1px solid var(--line);
+}
+.live-bar .btn { min-height: 38px; }
+.live-pick select { min-height: 38px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg); padding: 6px 10px; font-weight: 600; max-width: 220px; }
+.live-hint { color: var(--fg-muted); font-size: 0.85rem; margin-left: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.live-stage { min-height: 0; display: flex; }
+.live-svg { flex: 1; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+.live-svg .tok-o { cursor: grab; }
+.live-svg .tok-o.has-ball circle { stroke: #ffc400; stroke-width: 4; }
+.live-tag rect { fill: var(--def); opacity: 0.9; }
+.live-tag text { fill: #fff; font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: 0.06em; text-anchor: middle; pointer-events: none; }
+.live-svg .live-tag { pointer-events: none; }
+@media (max-width: 760px) {
+  .live-hint { display: none; }
+  .live-bar .btn span { display: none; }
+}
