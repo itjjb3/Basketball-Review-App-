@@ -834,8 +834,8 @@
       this.setPlaying(true);
       await new Promise((r) => setTimeout(r, 250));
       while (!token.cancelled && this.i < n - 1) {
-        if (BH.prefersReducedMotion()) await new Promise((r) => setTimeout(r, 700));
-        else if (!(await animateStep(this.svg, this.diagram, this.i, token, { hl: this.hl, tags: this.opts.tags }))) break;
+        // Run it is the whole point, so it always animates (even with the device's "reduce motion" on).
+        if (!(await animateStep(this.svg, this.diagram, this.i, token, { hl: this.hl, tags: this.opts.tags }))) break;
         if (token.cancelled) break;
         this.show(this.i + 1);
         await new Promise((r) => setTimeout(r, 650));

@@ -853,8 +853,8 @@
     renderSteps();
     await new Promise((r) => setTimeout(r, 200));
     while (!tok.cancelled && S.board === b && (S.step < b.frames.length - 1 || keepGoing())) {
-      if (BH.prefersReducedMotion()) await new Promise((r) => setTimeout(r, 700));
-      else if (!(await D().animateStep(svg, viewBoard(b), S.step, tok, { hl: S.hl, stance: S.stance }))) break;
+      // Run it is the whole point, so it always animates (even with the device's "reduce motion" on).
+      if (!(await D().animateStep(svg, viewBoard(b), S.step, tok, { hl: S.hl, stance: S.stance }))) break;
       if (tok.cancelled) break;
       S.step += 1;
       drawBoard();
