@@ -41,6 +41,10 @@
     raf: 0,
     last: 0,
     drag: null,
+    screen: null, // a ball screen: { sid, hid, dir, h0, spot, side, used }
+    cv: {}, // coverage tags on X's this frame: { dx1: "over" }
+    hdir: null, // which way the ball handler is going (smoothed)
+    hlast: null,
   };
   let root = null,
     svg = null;
@@ -68,6 +72,7 @@
       const m = L.guard[x.n];
       if (m && m !== x.n) t.m = m;
       if (L.closer === x.id && L.closeT > 0) t.hh = true;
+      if (L.cv[x.id]) t.cv = L.cv[x.id];
       return t;
     });
   const fullFrame = () => ({ tokens: [...Object.values(L.off).map((o) => ({ ...o })), readBall(), ...xToks()] });
@@ -103,6 +108,10 @@
     L.fly = null;
     L.closer = null;
     L.closeT = 0;
+    L.screen = null;
+    L.cv = {};
+    L.hdir = null;
+    L.hlast = null;
     const h = L.off[L.holder];
     L.lastOut = h && dist(P(h), RIM) > DRIVE_OUT ? P(h) : null;
     L.xs = {};
@@ -116,6 +125,105 @@
   }
 
   /* ---------- the defense, every frame ---------- */
+  /* ---------- ball screens (the same rules as the whiteboard) ----------
+     A teammate dragged up to the ball handler sets a ball screen. Going RIGHT: the on-ball
+     gets over the top and the screener's man comes up level, ready to hedge; when the
+     handler comes off it the big HARD HEDGES into his path and the on-ball fights OVER;
+     when the screener rolls, the roll-side corner defender tags him until the big recovers.
+     Going LEFT: the on-ball forces him into it and the big DROPS and contains, the on-ball
+     chases on his hip. Driving the other way (reject) is a drive. */
+  const SCREEN_ON = 38,
+    SCREEN_OFF = 115;
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  const mul = (a, k) => [a[0] * k, a[1] * k];
+  const unit = (v) => {
+    const L2 = Math.hypot(v[0], v[1]) || 1;
+    return [v[0] / L2, v[1] / L2];
+  };
+  const cross = (a, b) => a[0] * b[1] - a[1] * b[0];
+  function screenCheck(h) {
+    const H = P(h);
+    const sc = L.screen;
+    if (sc) {
+      const sOn = L.off[sc.sid];
+      if (!sOn || L.holder !== sc.hid) return void (L.screen = null);
+      const away = dist(H, sc.h0);
+      if (!sc.used && away > 30) {
+        // He came off it: over the screen's side (use it), or the other way (reject: a drive).
+        const side = Math.sign(cross(sub(RIM, sc.h0), sub(H, sc.h0)));
+        if (sc.side && side && side !== sc.side) return void (L.screen = null);
+        sc.used = true;
+      }
+      if (dist(H, sc.spot) > SCREEN_OFF && dist(P(sOn), H) > SCREEN_OFF) L.screen = null;
+      return;
+    }
+    if (dist(H, RIM) < 140) return;
+    const near = Object.values(L.off).find((o) => o.id !== h.id && dist(P(o), H) < SCREEN_ON);
+    if (!near) return;
+    const dx = near.x - h.x;
+    L.screen = {
+      sid: near.id,
+      hid: h.id,
+      dir: dx > 8 ? "right" : dx < -8 ? "left" : "straight",
+      h0: H.slice(),
+      spot: P(near).slice(),
+      side: Math.sign(cross(sub(RIM, H), sub(P(near), H))),
+      used: false,
+    };
+  }
+  function applyScreen(out) {
+    const sc = L.screen;
+    const h = L.off[sc.hid],
+      sOn = L.off[sc.sid];
+    const H = P(h),
+      S = P(sOn);
+    const m = DF().matchups(fullFrame());
+    const guardOf = (oid) => Object.keys(m).find((xId) => m[xId] === oid);
+    const onX = guardOf(h.id),
+      bigX = guardOf(sOn.id);
+    const toS = unit(sub(S, H)),
+      outward = unit(sub(H, RIM)),
+      toRim = unit(sub(RIM, H));
+    const dirH = L.hdir || toS;
+    let on = null,
+      big = null;
+    if (!sc.used) {
+      if (sc.dir === "right") {
+        on = add(add(H, mul(toS, 12)), mul(outward, 14));
+        big = add(S, mul(unit(sub(RIM, S)), 16)); // level with the screen, ready to jump out
+        L.cv = { [onX]: "over", [bigX]: "hedge" };
+      } else if (sc.dir === "left") {
+        on = add(add(H, mul(toS, -20)), mul(toRim, 12)); // forcing him into it
+        big = lerp(S, RIM, 0.4);
+        L.cv = { [onX]: "force", [bigX]: "drop" };
+      } else {
+        big = lerp(S, RIM, 0.4);
+        L.cv = { [bigX]: "contain" };
+      }
+    } else if (sc.dir === "right") {
+      const rolled = dist(S, sc.spot) > 35;
+      const recover = rolled && dist(H, sc.spot) > 60;
+      big = recover ? add(S, mul(unit(sub(H, S)), 22)) : add(add(H, mul(dirH, 24)), mul(outward, 6));
+      on = add(add(H, mul(dirH, -20)), mul(outward, 8));
+      L.cv = { [onX]: "over", [bigX]: "hedge" };
+      if (rolled && !recover) {
+        // The roll-side corner defender tags the roller until the big gets back.
+        const rs = S[0] >= 250 ? 1 : -1;
+        const cornerMan = Object.values(L.off).find((o) => o.id !== h.id && o.id !== sOn.id && o.y < 130 && Math.abs(o.x - 250) > 150 && (o.x >= 250 ? 1 : -1) === rs);
+        const tagX = cornerMan && guardOf(cornerMan.id);
+        if (tagX && out[tagX] && tagX !== onX && tagX !== bigX) out[tagX] = lerp(out[tagX], add(S, mul(unit(sub(H, S)), 18)), 0.6);
+      }
+    } else {
+      big = lerp(add(H, mul(toRim, 34)), S, 0.3); // the drop: between him and the rim, near the roller
+      on = add(H, mul(dirH, -22)); // chasing on his hip
+      L.cv = sc.dir === "left" ? { [onX]: "force", [bigX]: "drop" } : { [bigX]: "contain" };
+    }
+    if (onX && on && out[onX]) out[onX] = on;
+    if (bigX && big && out[bigX]) out[bigX] = big;
+    return bigX;
+  }
+
   function targets() {
     const out = {};
     DF()
@@ -123,9 +231,19 @@
       .forEach((x) => (out[x.id] = [x.x, x.y]));
     L.rotK = 0;
     L.rotR = null;
+    L.cv = {};
+    L.bigX = null;
     const h = L.off[L.holder];
     if (!h || L.fly) return out;
     const dH = dist(P(h), RIM);
+    // A ball screen: its coverage, instead of a drive rotation, while it's on.
+    screenCheck(h);
+    if (L.screen) {
+      if (dH > DRIVE_OUT) L.lastOut = P(h);
+      L.rot = null;
+      L.bigX = applyScreen(out);
+      return out;
+    }
     if (dH > DRIVE_OUT) {
       L.lastOut = P(h);
       L.rot = null;
@@ -161,6 +279,17 @@
       if (L.fly.t >= 1) L.fly = null;
     }
     if (L.closeT > 0) L.closeT -= dt;
+    const hh = L.off[L.holder];
+    if (hh) {
+      if (L.hlast && L.hlast.id === hh.id) {
+        const mv = [hh.x - L.hlast.x, hh.y - L.hlast.y];
+        if (Math.hypot(mv[0], mv[1]) > 0.4) {
+          const u = unit(mv);
+          L.hdir = L.hdir ? unit(lerp(L.hdir, u, 0.25)) : u;
+        }
+      } else L.hdir = null;
+      L.hlast = { id: hh.id, x: hh.x, y: hh.y };
+    }
     const tg = targets();
     // Glide toward the spot: quick but smooth, with a top speed ("Slow" halves both).
     const tau = L.slow ? 0.3 : 0.14,
@@ -187,7 +316,7 @@
       const x = L.xs[id];
       let w = want[id];
       if (w == null) return;
-      if (id === wallX) w = angTo(P(x), ball);
+      if (id === wallX || id === L.bigX) w = angTo(P(x), ball);
       else {
         const v = L.vel[id];
         if (v && v.s > 120) w = w + wrap(v.dir - w) * clamp((v.s - 120) / 140, 0, 1);
@@ -208,6 +337,7 @@
     if (L.rot && L.rotR && L.rotK > 0.5) (L.rotR.xout || []).forEach(([a, b]) => swap(a, b));
     L.rot = null;
     L.rotR = null;
+    L.screen = null;
     const r = L.off[toId];
     L.fly = { from, to: toId, t: 0, dur: clamp(dist(from, P(r)) / 900, 0.25, 0.6) };
     L.holder = toId;
@@ -232,7 +362,8 @@
     const xM = xToks()
       .map((x) => {
         const js = jobs[x.id] || [];
-        const tag = L.showJobs && js.length ? js.map((j) => (DF().role(j) || {}).tag).filter(Boolean).join("/") : "";
+        // An X playing the ball screen shows his coverage (OVER, HEDGE...) instead of his job.
+        const tag = L.showJobs && js.length && !x.cv ? js.map((j) => (DF().role(j) || {}).tag).filter(Boolean).join("/") : "";
         const label = tag ? `<g class="live-tag" transform="translate(${x.x.toFixed(1)},${(x.y + (x.y < 70 ? 30 : -30)).toFixed(1)})"><rect x="${-(tag.length * 4.3 + 7).toFixed(1)}" y="-9" width="${(tag.length * 8.6 + 14).toFixed(1)}" height="18" rx="9" /><text y="4.3">${esc(tag)}</text></g>` : "";
         return D().tokenMarkup(x, { face: L.face[x.id] }) + label;
       })
