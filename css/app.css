@@ -765,3 +765,5 @@ body[data-view="live"] main { max-width: none; padding: 0; }
 .live-menu .lm-g { margin: 8px 12px 2px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted); }
 /* In Live only the offense is moved: taps on a defender or the ball reach the player under them. */
 .live-svg .tok-x, .live-svg .tok-ball, .live-svg .matchups { pointer-events: none; }
+/* Live: the status line says what the defense is playing */
+.live-hint.on { color: var(--brand-text); font-weight: 700; font-size: 0.95rem; }
