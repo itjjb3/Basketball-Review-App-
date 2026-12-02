@@ -17,7 +17,11 @@ The app ships with example content (marked **Example**) so you can see how every
 
 It's a static site with no build step and no server code.
 
-- **GitHub Pages:** in the repo, go to **Settings → Pages**, choose **Deploy from a branch**, pick `main` and `/ (root)`. The app will be at `https://<your-user>.github.io/<repo>/`.
+- **GitHub Pages (public links, no account needed):** in the repo, go to **Settings → Pages**, under **Build and deployment** choose **Deploy from a branch**, pick the `claude/v1-playbook-app` branch and `/ (root)`, and Save. A minute or two later:
+  - JV: `https://itjjb3.github.io/Basketball-Review-App-/` (the program in `data/program.json`)
+  - Varsity: `https://itjjb3.github.io/Basketball-Review-App-/varsity/` (the same app with `data/varsity.json`; it opens `?team=varsity`, and keeps its own saved progress and coach edits)
+
+  Coach tools on the website: add `?coach` to the address (Varsity: `.../?team=varsity&coach`). Every push to that branch goes live by itself. The website shows the program files in the repo: edits a coach saves inside the Claude version reach the website once they're synced into `data/program.json` / `data/varsity.json` (export the program file and upload it, or ask Claude to sync it).
 - **On a laptop:** run `python3 -m http.server` in this folder and open `http://localhost:8000`.
 - **One file:** run `node scripts/build.mjs`. It writes `dist/baldwin-install.html`, the whole app in a single file you can email or open from disk.
 

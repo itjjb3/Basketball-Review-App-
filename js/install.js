@@ -17,7 +17,7 @@
         ? `<div class="notice good">${icons.check}<p><strong>Saves go live for the whole team.</strong> When you save, everyone with the link sees the update the next time the page loads.</p></div>`
         : `<div class="notice warn">${icons.info}<p><strong>Checking your access…</strong> If this doesn't change, this view is read-only.</p></div>`;
     }
-    return `<div class="notice">${icons.info}<div><p><strong>Edits save on this device.</strong> To publish to players, export the program file and upload it to <code>data/program.json</code> in the GitHub repo.</p>
+    return `<div class="notice">${icons.info}<div><p><strong>Edits save on this device.</strong> To publish to players, export the program file and upload it to <code>${BH.store.dataFile}</code> in the GitHub repo.</p>
       <div class="row">
         <button class="btn primary" data-act="export">${icons.download} Export program file</button>
         ${st.hasDraft ? `<button class="btn ghost" data-act="discard">Discard this device's edits</button>` : ""}

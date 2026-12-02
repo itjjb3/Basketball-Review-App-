@@ -2,6 +2,18 @@
 (function () {
   const BH = (window.BH = window.BH || {});
 
+  /* Which team's program the website shows: JV at the site's address, Varsity at
+     ?team=varsity (the /varsity/ link). Inside a Claude page or a single-file build the
+     program is baked into the page, so this only picks the program on the website. */
+  let teamParam = null;
+  try {
+    teamParam = new URLSearchParams(location.search).get("team");
+  } catch (e) {}
+  BH.team = teamParam === "varsity" ? "varsity" : "jv";
+  // Varsity keeps its own saved things (study progress, whiteboard, coach edits) on the
+  // same site; JV keeps the original keys.
+  const NS = BH.team === "varsity" ? "varsity:" : "";
+
   BH.KINDS = [
     { id: "position", label: "Positions", one: "Position", blurb: "Who does what on our floor" },
     { id: "set", label: "Sets", one: "Set", blurb: "Named plays we run" },
@@ -58,7 +70,7 @@
   BH.local = {
     get(key, fallback) {
       try {
-        const v = localStorage.getItem(key);
+        const v = localStorage.getItem(NS + key);
         return v == null ? fallback : JSON.parse(v);
       } catch (e) {
         return fallback;
@@ -66,7 +78,7 @@
     },
     set(key, value) {
       try {
-        localStorage.setItem(key, JSON.stringify(value));
+        localStorage.setItem(NS + key, JSON.stringify(value));
         return true;
       } catch (e) {
         return false;
@@ -74,7 +86,7 @@
     },
     remove(key) {
       try {
-        localStorage.removeItem(key);
+        localStorage.removeItem(NS + key);
       } catch (e) {}
     },
   };

@@ -89,6 +89,10 @@
     };
   }
 
+  // The website's program file for this team (JV: program.json, Varsity: varsity.json).
+  store.dataFile = BH.team === "varsity" ? "data/varsity.json" : "data/program.json";
+  store.exportName = BH.team === "varsity" ? "varsity.json" : "program.json";
+
   async function loadPublished() {
     const el = document.getElementById("program-data");
     if (el) {
@@ -99,7 +103,7 @@
       }
     }
     try {
-      const res = await fetch("data/program.json", { cache: "no-cache" });
+      const res = await fetch(store.dataFile, { cache: "no-cache" });
       if (res.ok) return normalize(await res.json());
     } catch (e) {
       /* opened from disk or offline */
@@ -272,7 +276,7 @@
     if (store.mode === "artifact") {
       if (!store.downloads) return BH.toast("Downloads aren't available here. Use “Copy program” instead.", "warn");
       try {
-        await store.downloads.save({ filename: "program.json", data: text });
+        await store.downloads.save({ filename: store.exportName, data: text });
       } catch (e) {
         if (e && e.code !== "declined") BH.toast("Couldn't download the file here. Use “Copy program” instead.", "warn");
       }
@@ -281,7 +285,7 @@
     const blob = new Blob([text], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "program.json";
+    a.download = store.exportName;
     document.body.appendChild(a);
     a.click();
     setTimeout(() => {

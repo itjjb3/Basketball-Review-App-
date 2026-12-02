@@ -2760,6 +2760,19 @@
           }
         ]
       }
+    },
+    {
+      "id": "chin",
+      "kind": "set",
+      "name": "Chin",
+      "call": "Hand on chin",
+      "summary": "Set / Continuity using chin screens and cuts to find an advantage.",
+      "keys": [
+        "cut tight of screens , use bounce passes on entry ,",
+        "move with purpose"
+      ],
+      "reads": [],
+      "updated": "2026-12-02"
     }
   ]
 }
