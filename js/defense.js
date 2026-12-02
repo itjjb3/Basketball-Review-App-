@@ -421,7 +421,7 @@
        and grab: one step at the ball, then close out hands high. The weak-side corner
        shifts to the block or middle, and the weak-side wing (the Bear) drops to that
        corner's man.
-     - Ball on a slot or wing: the Gap snipes and grabs, the Wall steps up in front of
+     - Ball on a slot or wing: the Gap and the Deny snipe and grab, the Wall steps up in front of
        the driver outside the paint, the Bear splits the middle of the paint, the weak
        block and the Wall's man, and the Deny drops to the corner man the Bear left.
      - Everyone else goes to his Lock Left spot for where the ball is now.
@@ -528,7 +528,8 @@
         xout.length = 0;
         scram.push([num(ballX), num(gapX)]);
       }
-      void denyX; // the Deny stays in the lane (unless he's also the Bear)
+      // Snipe and grab: the Deny jumps at the ball too, the same as the Gap (unless he's the Bear).
+      if (denyX && denyX !== wallX && denyX !== bearX && !move[denyX]) move[denyX] = "snipe";
     }
     fillMan = wallMan && dist(wallMan, RIM) < 150 ? wallMan : null;
 
@@ -595,9 +596,11 @@
       const keepJobs = label[x.id] !== undefined ? label[x.id] : js[x.id] || [];
       if (keepJobs.length) nx.j = keepJobs.length === 1 ? keepJobs[0] : keepJobs;
       if (hh) nx.hh = true;
+      if (move[x.id] === "snipe") nx.cv = "snipe";
       ends.push(nx);
     });
-    return { strokes, ends, xout, scram };
+    const snipe = Object.keys(move).filter((k) => move[k] === "snipe");
+    return { strokes, ends, xout, scram, snipe };
   }
 
   /* ---- ball screens: Hard Hedge, Drop, Contain ----
@@ -1073,6 +1076,7 @@
         g.scramble = { closer: sr.closer, catcher: sr.catcher };
         if (sr.closer) g.tokens = g.tokens.map((t) => (t.t === "x" && t.n === sr.closer ? { ...t, hh: true } : t));
       }
+      if (r && r.snipe) g.tokens = g.tokens.map((t) => (r.snipe.includes(t.id) && !t.cv ? { ...t, cv: "snipe" } : t));
       if (r) {
         g.strokes.push(...r.strokes);
         if (rot) carryFrom = "rotation";

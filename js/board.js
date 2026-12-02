@@ -1138,7 +1138,7 @@
     { group: "Triggers", id: "sc-1thru", name: "1 Thru into Twist", call: ["baseline-drive-lift", "twist", "get", "swing", "continuity"], about: "The 1 Thru trigger, a Twist, a Get and Swing, then Continuity" },
     { group: "Triggers", id: "sc-pitch", name: "Pitch", call: ["4-out", "pitch", "twirl", "swing", "continuity"], about: "Pitch at the top into a Twirl and Swing, then Continuity" },
     { group: "Triggers", id: "sc-switch", name: "Switch", call: ["4-out", "switch", "rub", "get", "swing", "continuity"], about: "Swing Pitch into a Rub, a Get and Swing, then Continuity" },
-    { group: "Drive & X-out", id: "sc-slot", terms: ["wall", "bear", "gap"], name: "Slot drive", call: ["4-out", "drive", "kick-out"], about: "Watch the Wall help, the low man (X2, two passes away) help the helper by taking the Wall's man, and the Wall and Bear X-out; the Gap snipes and grabs" },
+    { group: "Drive & X-out", id: "sc-slot", terms: ["wall", "bear", "gap"], name: "Slot drive", call: ["4-out", "drive", "kick-out"], about: "Watch the Wall help, the low man (X2, two passes away) help the helper by taking the Wall's man, and the Wall and Bear X-out; the Gap and the Deny snipe and grab" },
     { group: "Drive & X-out", id: "sc-top", terms: ["wall", "bear", "gap"], name: "Top drive", call: [["5-out", "power"], "drive", "kick-out"], about: "Watch the Gap and the corner (the Wall) snipe and grab, the weak wing drop to the corner's man, and the weak wing and corner X-out" },
     { group: "Drive & X-out", id: "sc-wing", terms: ["wall", "bear"], name: "Wing drive", call: ["baseline-drive-lift", "drive", "kick-out"], about: "1 Thru leaves 5 on the wing; watch the rotation and the X-out on his drive" },
     { group: "Drive & X-out", id: "sc-corner", terms: ["wall", "bear"], name: "Corner drive", call: ["4-out", "swing", "kick-out", "drive", "kick-out"], about: "Swing it across, Kick it to the corner, he drives baseline and kicks it back out; watch the rotation and the X-out" },
@@ -1549,7 +1549,7 @@
           <ol class="howto">
             <li><b>Build the call:</b> tap a play from the Library, like 5 Thru, then tap actions like Rub, Twirl and Swing. Each one picks up where the last one ended.</li>
             <li><b>Continuity</b> runs your actions again from the other side.</li>
-            <li><b>Defense:</b> tap Lock Left in the Library to put our X's on the offense. They move with the ball and rotate on a drive (Wall, Bear, Gap's snipe and grab); tap a job like Gap or Deny to light up who's doing it.</li>
+            <li><b>Defense:</b> tap Lock Left in the Library to put our X's on the offense. They move with the ball and rotate on a drive (Wall, Bear, the Gap and Deny snipe and grab); tap a job like Gap or Deny to light up who's doing it.</li>
             <li><b>Stance:</b> with Move, tap an X and drag his dot to turn him.</li>
             <li><b>Players:</b> tap one in the tray, then drag it where it goes.</li>
             <li><b>Lines:</b> drag from where it starts to where it ends for a straight line. Drag the dot in the middle to bend it, or the end dots to move it. Tap a line with Move to edit it later; Delete or Erase removes it.</li>

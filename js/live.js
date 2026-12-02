@@ -113,6 +113,7 @@
     L.closeT = 0;
     L.screen = null;
     L.cv = {};
+    L.slipUntil = 0;
     L.hdir = null;
     L.hlast = null;
     L.moves = {};
@@ -162,6 +163,13 @@
         sc.kind = null;
         sc.kind = screenKind(sc);
       }
+      if (!sc.used && sc.slip) {
+        // Slip: he never sets it. No screen, no hedge or drop: his man goes with him.
+        L.screen = null;
+        L.slipUntil = performance.now() + 2200;
+        L.slipId = sc.sid;
+        return;
+      }
       const away = dist(H, sc.h0);
       if (!sc.used && away > 30) {
         // He came off it: over the screen's side (use it), or the other way (reject: a drive).
@@ -173,7 +181,8 @@
       return;
     }
     if (dist(H, RIM) < 140) return;
-    const near = Object.values(L.off).find((o) => o.id !== h.id && dist(P(o), H) < SCREEN_ON);
+    const slipping = L.slipUntil && performance.now() < L.slipUntil ? L.slipId : null;
+    const near = Object.values(L.off).find((o) => o.id !== h.id && o.id !== slipping && dist(P(o), H) < SCREEN_ON);
     if (!near) return;
     const dx = near.x - h.x;
     L.screen = {
@@ -288,6 +297,7 @@
         r.ends.forEach((x) => {
           if (out[x.id]) out[x.id] = lerp(out[x.id], [x.x, x.y], k);
         });
+        if (k > 0.15) (r.snipe || []).forEach((id) => (L.cv[id] = "snipe"));
         L.rotR = r;
         L.rotK = k;
       } catch (e) {
@@ -386,7 +396,8 @@
       const cov = sc.dir === "right" ? "OVER / HEDGE" : sc.dir === "left" ? "FORCE / DROP" : "CONTAIN";
       return `${(sc.kind || screenKind(sc)) === "side" ? "Side" : "Middle"} ball screen going ${sc.dir === "straight" ? "straight" : sc.dir}: ${cov}${sc.used ? " · he's using it" : ""}`;
     }
-    if (L.rot) return "Drive: the Wall helps, the Bear helps the helper, the Gap snipes and grabs";
+    if (L.slipUntil && performance.now() < L.slipUntil) return "Slip: no screen · his man goes with him";
+    if (L.rot) return "Drive: the Wall helps, the Bear helps the helper, the Gap and the Deny snipe and grab";
     if (L.offScreen) return "Off-ball screen: shoot the gap (his man goes under)";
     return HINT;
   }
@@ -591,6 +602,11 @@
     const S = P(o);
     const s = sideOf(S);
     if (how === "roll") return moveAlong(id, [lerp(S, SP.rim(s), 0.5), SP.rim(s)], null, wait);
+    if (how === "slip") {
+      // Slip: out of the screen before it's set, straight to the rim.
+      if (L.screen && L.screen.sid === id && !L.screen.used) L.screen.slip = true;
+      return moveAlong(id, [lerp(S, SP.rim(s), 0.45), SP.rim(s)], null, wait);
+    }
     const h = L.off[L.holder];
     const H = h ? P(h) : S;
     // Pop: back out to the open spot on the arc, away from where the ball is going.
@@ -729,13 +745,13 @@
     } else if (hasBall) {
       const onHim = L.screen && L.screen.hid === id;
       body = `<p class="lm-h">${esc(who(o))} · has the ball</p>
-        ${onHim ? `<p class="lm-g">The ball screen</p>${item("use", "Use the screen")}${item("use:roll", "Use it · he rolls (pick and roll)")}${item("use:pop", "Use it · he pops (pick and pop)")}${item("reject", "Reject the screen")}` : ""}
+        ${onHim ? `<p class="lm-g">The ball screen</p>${item("use", "Use the screen")}${item("use:roll", "Use it · he rolls (pick and roll)")}${item("use:pop", "Use it · he pops (pick and pop)")}${item("slip", "He slips it (no screen)")}${item("reject", "Reject the screen")}` : ""}
         ${item("page:pass", "Pass to ›")}${item("page:call-middle", "Middle ball screen ›")}${item("page:call-side", "Side ball screen ›")}${item("page:dribble", "Dribble at ›")}`;
     } else {
       const screened = L.offScreen && L.offScreen.rid === id;
       const screening = L.screen && L.screen.sid === id;
       body = `<p class="lm-h">${esc(who(o))}</p>
-        ${screening ? `<p class="lm-g">After the ball screen</p>${item("after:roll", "Pick and roll (roll to the rim)")}${item("after:pop", "Pick and pop (pop to the arc)")}` : ""}
+        ${screening ? `<p class="lm-g">After the ball screen</p>${item("after:roll", "Pick and roll (roll to the rim)")}${item("after:pop", "Pick and pop (pop to the arc)")}${L.screen && !L.screen.used ? item("after:slip", "Slip the screen (cut to the rim)") : ""}` : ""}
         ${screened ? `<p class="lm-g">Read the screen</p>${item("read:take", "Take it (come off to the wing)")}${item("read:curl", "Curl it")}${item("read:back", "Back door (reject)")}` : ""}
         <p class="lm-g">Cuts</p>${item("basket", "Basket cut")}${item("elbow", "Flash to the elbow")}${item("nail", "Flash to the nail")}
         <p class="lm-g">Spacing</p>${item("lift", "Lift to the wing")}${item("drift", "Drift (toward the corner)")}${item("corner", "Fill the corner")}${item("slot", "Fill the slot")}
@@ -773,6 +789,7 @@
         if (act.startsWith("read:")) return offRead(id, act.slice(5));
         if (act === "use") return useScreen();
         if (act.startsWith("use:")) return useScreen(act.slice(4));
+        if (act === "slip") return L.screen && screenerGoes(L.screen.sid, "slip");
         if (act.startsWith("after:")) return screenerGoes(id, act.slice(6));
         if (act === "reject") return rejectScreen();
         if (ACTIONS[act]) ACTIONS[act](cur);
