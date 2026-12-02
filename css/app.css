@@ -740,7 +740,7 @@ body[data-view="live"] main { max-width: none; padding: 0; }
 .live-hint { color: var(--fg-muted); font-size: 0.85rem; margin-left: auto; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .live-stage { min-height: 0; display: flex; }
-.live-svg { flex: 1; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+.live-svg { flex: 1; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .live-svg .tok-o { cursor: grab; }
 .live-svg .tok-o.has-ball circle { stroke: #ffc400; stroke-width: 4; }
 .live-tag rect { fill: var(--def); opacity: 0.9; }
@@ -750,3 +750,18 @@ body[data-view="live"] main { max-width: none; padding: 0; }
   .live-hint { display: none; }
   .live-bar .btn span { display: none; }
 }
+/* Live: a player's moves (right click or press and hold) */
+.live-menu {
+  position: fixed; z-index: 80; min-width: 210px; max-height: calc(100dvh - 16px); overflow-y: auto;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--shadow); padding: 6px; display: grid; gap: 2px;
+}
+.live-menu button {
+  text-align: left; border: 0; background: transparent; color: var(--fg); padding: 9px 12px; border-radius: 8px;
+  font: 600 0.95rem var(--font-body); cursor: pointer; min-height: 40px;
+}
+.live-menu button:hover, .live-menu button:focus-visible { background: var(--brand-soft); color: var(--brand-text); }
+.live-menu .lm-h { margin: 4px 10px 6px; font-family: var(--font-display); font-weight: 700; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.live-menu .lm-g { margin: 8px 12px 2px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted); }
+/* In Live only the offense is moved: taps on a defender or the ball reach the player under them. */
+.live-svg .tok-x, .live-svg .tok-ball, .live-svg .matchups { pointer-events: none; }

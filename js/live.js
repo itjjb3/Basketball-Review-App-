@@ -45,6 +45,7 @@
     cv: {}, // coverage tags on X's this frame: { dx1: "over" }
     hdir: null, // which way the ball handler is going (smoothed)
     hlast: null,
+    moves: {}, // players running a move from the menu: { o4: { pts, t, dur, after } }
   };
   let root = null,
     svg = null;
@@ -112,6 +113,7 @@
     L.cv = {};
     L.hdir = null;
     L.hlast = null;
+    L.moves = {};
     const h = L.off[L.holder];
     L.lastOut = h && dist(P(h), RIM) > DRIVE_OUT ? P(h) : null;
     L.xs = {};
@@ -290,6 +292,7 @@
       } else L.hdir = null;
       L.hlast = { id: hh.id, x: hh.x, y: hh.y };
     }
+    stepMoves(dt);
     const tg = targets();
     // Glide toward the spot: quick but smooth, with a top speed ("Slow" halves both).
     const tau = L.slow ? 0.3 : 0.14,
@@ -387,13 +390,27 @@
     const id = el && el.dataset.tok;
     if (!id || !L.off[id]) return;
     evt.preventDefault();
+    if (evt.button === 2) return; // right click: the menu (contextmenu)
+    closeMenu();
     const p = svgPoint(evt);
+    delete L.moves[id]; // you take him over
     L.drag = { id, dx: L.off[id].x - p[0], dy: L.off[id].y - p[1], sx: evt.clientX, sy: evt.clientY, moved: false };
+    // Press and hold (a tablet's right click): his moves.
+    const cx = evt.clientX,
+      cy = evt.clientY;
+    L.drag.hold = setTimeout(() => {
+      if (L.drag && !L.drag.moved && L.drag.id === id) {
+        L.drag.menu = true;
+        openMenu(id, cx, cy);
+      }
+    }, 520);
     svg.setPointerCapture && svg.setPointerCapture(evt.pointerId);
   }
   function onMove(evt) {
     if (!L.drag) return;
     if (!L.drag.moved && Math.hypot(evt.clientX - L.drag.sx, evt.clientY - L.drag.sy) < 6) return;
+    if (L.drag.menu) return;
+    clearTimeout(L.drag.hold);
     L.drag.moved = true;
     const p = svgPoint(evt);
     const o = L.off[L.drag.id];
@@ -403,7 +420,170 @@
   function onUp() {
     const d = L.drag;
     L.drag = null;
-    if (d && !d.moved) pass(d.id);
+    if (d) clearTimeout(d.hold);
+    if (d && !d.moved && !d.menu) pass(d.id);
+  }
+
+  /* ---------- moves from the menu ---------- */
+  const NAMES = { 1: "Racker", 2: "Lock", 3: "Lock", 4: "Rabbit", 5: "Dragon" };
+  const who = (o) => `${o.n}${NAMES[o.n] ? " · " + NAMES[o.n] : ""}`;
+  const sideOf = (q) => (q[0] >= 250 ? 1 : -1);
+  const SP = {
+    corner: (s) => [s > 0 ? 470 : 30, 42],
+    wing: (s) => [s > 0 ? 415 : 85, 215],
+    slot: (s) => [250 + s * 78, 268],
+    elbow: (s) => [250 + s * 60, 190],
+    nail: () => [250, 190],
+    block: (s) => [250 + s * 75, 76],
+    rim: (s) => [250 + s * 24, 82],
+  };
+  const isOpen = (q, except) => Object.values(L.off).every((o) => o.id === except || dist(P(o), q) > 45);
+  function polyLen(pts) {
+    let n = 0;
+    for (let i = 1; i < pts.length; i++) n += dist(pts[i - 1], pts[i]);
+    return n;
+  }
+  function pointAlong(pts, k) {
+    const total = polyLen(pts);
+    let want = total * k;
+    for (let i = 1; i < pts.length; i++) {
+      const seg = dist(pts[i - 1], pts[i]);
+      if (want <= seg || i === pts.length - 1) return lerp(pts[i - 1], pts[i], seg ? clamp(want / seg, 0, 1) : 1);
+      want -= seg;
+    }
+    return pts[pts.length - 1];
+  }
+  /* He runs to the end of pts at game speed ("Slow" halves it), then after() runs. */
+  function moveAlong(id, pts, after) {
+    const o = L.off[id];
+    if (!o) return;
+    const path = [P(o), ...pts.map((q) => [clamp(q[0], 14, 486), clamp(q[1], 14, 470)])];
+    const speed = L.slow ? 140 : 280;
+    L.moves[id] = { pts: path, t: 0, dur: Math.max(0.35, polyLen(path) / speed), after };
+  }
+  function stepMoves(dt) {
+    Object.keys(L.moves).forEach((id) => {
+      const mv = L.moves[id];
+      const o = L.off[id];
+      if (!o) return void delete L.moves[id];
+      mv.t = Math.min(1, mv.t + dt / mv.dur);
+      const e = mv.t < 0.5 ? 2 * mv.t * mv.t : 1 - Math.pow(-2 * mv.t + 2, 2) / 2;
+      const q = pointAlong(mv.pts, e);
+      o.x = q[0];
+      o.y = q[1];
+      if (mv.t >= 1) {
+        delete L.moves[id];
+        if (mv.after) mv.after();
+      }
+    });
+  }
+  const ballSide = (o) => {
+    const h = L.off[L.holder];
+    return h && Math.abs(h.x - 250) > 15 ? sideOf(P(h)) : sideOf(P(o));
+  };
+  // A ball screen on the handler's right side (toward the middle is a Twirl going right).
+  function ballScreen(id) {
+    const h = L.off[L.holder];
+    if (!h || id === L.holder) return;
+    const H = P(h);
+    const toR = unit(sub(RIM, H));
+    const right = [-toR[1], toR[0]];
+    const spot = add(add(H, mul(right, 24)), mul(toR, 10));
+    moveAlong(id, [lerp(P(L.off[id]), spot, 0.5), spot]);
+  }
+  const ACTIONS = {
+    basket: (o) => moveAlong(o.id, [lerp(P(o), SP.rim(sideOf(P(o))), 0.6), SP.rim(sideOf(P(o)))]),
+    elbow: (o) => moveAlong(o.id, [SP.elbow(ballSide(o))]),
+    nail: (o) => moveAlong(o.id, [SP.nail()]),
+    lift: (o) => moveAlong(o.id, [SP.wing(sideOf(P(o)))]),
+    drift: (o) => {
+      const s = sideOf(P(o));
+      const next = o.y > 240 ? SP.wing(s) : SP.corner(s);
+      moveAlong(o.id, [next]);
+    },
+    corner: (o) => {
+      const c = [SP.corner(sideOf(P(o))), SP.corner(-sideOf(P(o)))].find((q) => isOpen(q, o.id)) || SP.corner(sideOf(P(o)));
+      moveAlong(o.id, [lerp(P(o), c, 0.5), c]);
+    },
+    slot: (o) => {
+      const c = [SP.slot(sideOf(P(o))), SP.slot(-sideOf(P(o)))].find((q) => isOpen(q, o.id)) || SP.slot(sideOf(P(o)));
+      moveAlong(o.id, [c]);
+    },
+    post: (o) => {
+      const b = SP.block(ballSide(o));
+      moveAlong(o.id, [lerp(P(o), b, 0.6), b]);
+    },
+    screen: (o) => ballScreen(o.id),
+    roll: (o) => moveAlong(o.id, [lerp(P(o), SP.rim(sideOf(P(o))), 0.5), SP.rim(sideOf(P(o)))]),
+    pop: (o) => {
+      const s = sideOf(P(o));
+      const c = [SP.slot(s), SP.wing(s), SP.slot(-s)].filter((q) => isOpen(q, o.id)).sort((a, b) => dist(a, P(o)) - dist(b, P(o)))[0] || SP.slot(s);
+      moveAlong(o.id, [c]);
+    },
+  };
+  // A down screen: he sets it just above his teammate, who comes off it to the wing.
+  function downScreen(id, forId) {
+    const t = L.off[forId];
+    if (!t) return;
+    const T = P(t);
+    const ds = add(T, [sideOf(T) * -10, 32]);
+    moveAlong(id, [lerp(P(L.off[id]), ds, 0.5), ds], () => {
+      const s = sideOf(T);
+      const out = T[1] < 120 ? SP.wing(s) : SP.slot(s);
+      moveAlong(forId, [add(ds, [s * 22, 0]), out]);
+    });
+  }
+
+  /* The menu: right click or press and hold a player. */
+  function closeMenu() {
+    const m = root && BH.$(".live-menu", root);
+    if (m) m.remove();
+  }
+  function openMenu(id, cx, cy, page) {
+    closeMenu();
+    const o = L.off[id];
+    if (!o) return;
+    const mates = Object.values(L.off).filter((t) => t.id !== id);
+    const hasBall = id === L.holder;
+    const item = (act, label) => `<button type="button" data-m="${esc(act)}">${esc(label)}</button>`;
+    let body = "";
+    if (page === "pass") body = `<p class="lm-h">Pass to</p>${mates.map((t) => item("pass:" + t.id, who(t))).join("")}${item("back", "‹ Back")}`;
+    else if (page === "call") {
+      const order = mates.slice().sort((a, b) => (b.n === "4") - (a.n === "4"));
+      body = `<p class="lm-h">Who sets the ball screen?</p>${order.map((t) => item("call:" + t.id, who(t))).join("")}${item("back", "‹ Back")}`;
+    } else if (page === "down") body = `<p class="lm-h">Down screen for</p>${mates.filter((t) => t.id !== L.holder).map((t) => item("down:" + t.id, who(t))).join("")}${item("back", "‹ Back")}`;
+    else if (hasBall)
+      body = `<p class="lm-h">${esc(who(o))} · has the ball</p>${item("page:pass", "Pass to ›")}${item("page:call", "Call a ball screen ›")}`;
+    else
+      body = `<p class="lm-h">${esc(who(o))}</p>
+        <p class="lm-g">Cuts</p>${item("basket", "Basket cut")}${item("elbow", "Flash to the elbow")}${item("nail", "Flash to the nail")}
+        <p class="lm-g">Spacing</p>${item("lift", "Lift to the wing")}${item("drift", "Drift (toward the corner)")}${item("corner", "Fill the corner")}${item("slot", "Fill the slot")}
+        <p class="lm-g">Screens</p>${item("screen", "Set a ball screen")}${item("page:down", "Down screen for ›")}${item("roll", "Roll to the rim")}${item("pop", "Pop out")}
+        <p class="lm-g">Post</p>${item("post", "Post up (ball-side block)")}`;
+    const m = document.createElement("div");
+    m.className = "live-menu";
+    m.setAttribute("role", "menu");
+    m.innerHTML = body;
+    BH.$(".view-live", root).appendChild(m);
+    // Near the finger, kept on screen.
+    const r = m.getBoundingClientRect();
+    m.style.left = clamp(cx + 8, 8, innerWidth - r.width - 8) + "px";
+    m.style.top = clamp(cy + 8, 8, innerHeight - r.height - 8) + "px";
+    BH.$$("[data-m]", m).forEach((b) =>
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const act = b.dataset.m;
+        if (act === "back") return openMenu(id, cx, cy);
+        if (act.startsWith("page:")) return openMenu(id, cx, cy, act.slice(5));
+        closeMenu();
+        const cur = L.off[id];
+        if (!cur) return;
+        if (act.startsWith("pass:")) return pass(act.slice(5));
+        if (act.startsWith("call:")) return ballScreen(act.slice(5));
+        if (act.startsWith("down:")) return downScreen(id, act.slice(5));
+        if (ACTIONS[act]) ACTIONS[act](cur);
+      })
+    );
   }
 
   /* ---------- view ---------- */
@@ -422,7 +602,7 @@
           <button data-act="lines" class="${L.showLines ? "on" : ""}" aria-pressed="${L.showLines}">Lines</button>
           <button data-act="slow" class="${L.slow ? "on" : ""}" aria-pressed="${L.slow}">Slow</button>
         </div>
-        <span class="live-hint">Drag any player · tap a teammate to pass</span>
+        <span class="live-hint">Drag any player · tap a teammate to pass · right-click or hold a player for his moves</span>
         <button class="btn" data-act="full">Full screen</button>
       </div>`;
   }
@@ -450,7 +630,18 @@
     svg.addEventListener("pointerdown", onDown);
     svg.addEventListener("pointermove", onMove);
     svg.addEventListener("pointerup", onUp);
-    svg.addEventListener("pointercancel", () => (L.drag = null));
+    svg.addEventListener("pointercancel", () => {
+      if (L.drag) clearTimeout(L.drag.hold);
+      L.drag = null;
+    });
+    svg.addEventListener("contextmenu", (evt) => {
+      evt.preventDefault();
+      const el = evt.target.closest("[data-tok]");
+      if (el && L.off[el.dataset.tok]) openMenu(el.dataset.tok, evt.clientX, evt.clientY);
+    });
+    root.addEventListener("pointerdown", (evt) => {
+      if (!evt.target.closest(".live-menu") && !evt.target.closest("[data-tok]")) closeMenu();
+    });
   }
   function fullScreen() {
     const el = document.documentElement;
@@ -466,6 +657,7 @@
     if (document.body.dataset.view !== "live" || /input|select|textarea/i.test((e.target && e.target.tagName) || "")) return;
     if (e.key === "r" || e.key === "R") load(L.start);
     else if (e.key === "f" || e.key === "F") fullScreen();
+    else if (e.key === "Escape" && root && BH.$(".live-menu", root)) closeMenu();
     else if (e.key === "Escape" && !document.fullscreenElement) location.hash = "#board";
   }
 
@@ -505,5 +697,11 @@
       if (L.off[id]) (L.off[id].x = x), (L.off[id].y = y);
     },
     pass,
+    act(id, action) {
+      if (ACTIONS[action] && L.off[id]) ACTIONS[action](L.off[id]);
+    },
+    downScreen,
+    callScreen: ballScreen,
+    openMenu,
   };
 })();
