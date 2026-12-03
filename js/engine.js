@@ -62,10 +62,32 @@
       api.step([ds.cut, ds.fill]);
     }
   }
+  /* Who is the Rabbit for the action being run. Usually the 4, but a drawn play can hand
+     the job to someone else (Power Chin: the passer becomes the Rabbit), so the call passes
+     it in (ctx.rabbit, set while a rule runs). */
+  let RAB_ID = null;
   const rabbit = (f, exceptId) => {
     const o = offense(f).filter((t) => t.id !== exceptId);
-    return o.find((t) => t.n === RABBIT) || nearest(o, RIM);
+    return (RAB_ID && o.find((t) => t.id === RAB_ID)) || o.find((t) => t.n === RABBIT) || nearest(o, RIM);
   };
+  let DRAG_ID = null;
+  const dragon = (f, exceptId) => (DRAG_ID && offense(f).find((t) => t.id === DRAG_ID && t.id !== exceptId)) || byNum(f, DRAGON, exceptId);
+  const isRabbit = (f, t) => {
+    const r = rabbit(f);
+    return !!(r && t && r.id === t.id);
+  };
+  /* The Rabbit coming out of a drawn play: the current Rabbit (the 4) if he ends inside; if
+     he ends out on the perimeter and a teammate ends inside without the ball (the big who
+     passed it out), that teammate. */
+  function rabbitAfter(f, curId) {
+    if (!f) return null;
+    const os = offense(f);
+    const h = holder(f);
+    const four = (curId && os.find((t) => t.id === curId)) || os.find((t) => t.n === RABBIT);
+    if (four && !isPerimeter(four)) return four.id;
+    const inside = os.filter((t) => !isPerimeter(t) && (!h || t.id !== h.id));
+    return inside.length ? nearest(inside, RIM).id : four ? four.id : null;
+  }
 
   /* A drive from H to T: a post man on the drive side (or in the driver's way) clears to
      the opposite block so the drive has room. Returns his cut lines. */
@@ -307,7 +329,7 @@
       run(api) {
         const h = holder(api.f);
         if (!h) return "nobody has the ball.";
-        if (h.n === RABBIT) return "the Rabbit has the ball. Get runs with the Rabbit.";
+        if (isRabbit(api.f, h)) return "the Rabbit has the ball. Get runs with the Rabbit.";
         const T = rabbit(api.f, h.id);
         if (!T) return "there's no Rabbit on the floor to get it from.";
         // Run it on the ball side: the Rabbit flashes to the ball-side elbow first if he isn't there.
@@ -364,7 +386,7 @@
         const h = holder(api.f);
         if (!h) return "nobody has the ball.";
         if (h.n !== RACKER) return "Pitch starts with the ball in the Racker's hands.";
-        const d = byNum(api.f, DRAGON, h.id);
+        const d = dragon(api.f, h.id);
         if (!d) return "there's no Dragon on the floor.";
         const s = Math.abs(h.x - 250) > 20 ? sideOf(P(h)) : -sideOf(P(d));
         pitchAtTop(api, h, d, s);
@@ -376,7 +398,7 @@
         const h = holder(api.f);
         if (!h) return "nobody has the ball.";
         if (h.n !== RACKER) return "Switch starts with the ball in the Racker's hands.";
-        const d = byNum(api.f, DRAGON, h.id);
+        const d = dragon(api.f, h.id);
         if (!d) return "there's no Dragon on the floor.";
         api.step([passTo(h, d)]);
         const D2 = P(tok(api.f, d.id)),
@@ -416,7 +438,7 @@
         const H = P(h);
         const s = Math.abs(h.x - 250) > 15 ? sideOf(H) : 1;
         const others = offense(f).filter((t) => t.id !== h.id);
-        if (h.n === RABBIT) return "the Rabbit has the ball. Twirl is the Rabbit's ball screen.";
+        if (isRabbit(f, h)) return "the Rabbit has the ball. Twirl is the Rabbit's ball screen.";
         const S = rabbit(f, h.id);
         if (!S) return "there's no Rabbit on the floor to set the ball screen.";
         // The handler comes off and gets to the nail (the drive), stopping short if someone is there.
@@ -532,7 +554,15 @@
         cur = D().advanceFrame(cur);
       },
     };
-    const res = rule.run(api, ctx || {});
+    RAB_ID = (ctx && ctx.rabbit) || null;
+    DRAG_ID = (ctx && ctx.dragon) || null;
+    let res;
+    try {
+      res = rule.run(api, ctx || {});
+    } finally {
+      RAB_ID = null;
+      DRAG_ID = null;
+    }
     if (typeof res === "string") return { error: res };
     if (!out.length) return { error: "nothing to do from here." };
     out.push(cur);
@@ -610,5 +640,6 @@
     ctxFrom,
     demo,
     holder,
+    rabbitAfter,
   };
 })();

@@ -382,6 +382,12 @@ body[data-view="board"] main { max-width: 1600px; padding-block: 16px 24px; }
 .stk .s-pen { stroke-width: 3.4; opacity: 0.92; }
 .stk .s-hit { stroke: transparent; stroke-width: 20; fill: none; pointer-events: stroke; }
 .strokes.fading { opacity: 0.3; }
+.seq-line { transition: opacity 0.25s; }
+.seq-line.done { opacity: 0.3; }
+/* Order of actions (whiteboard only): a numbered dot at the start of each line. */
+.order-badge circle { fill: var(--brand); stroke: #fff; stroke-width: 1.6; }
+.order-badge text { fill: #fff; font-family: var(--font-display); font-weight: 700; font-size: 12px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.order-badge { pointer-events: none; }
 .mini .stk .s-line { stroke-width: 4; }
 .draft-line { fill: none; stroke: var(--ink); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
 .draft-line.dashed { stroke-dasharray: 10 7; }
@@ -767,3 +773,19 @@ body[data-view="live"] main { max-width: none; padding: 0; }
 .live-svg .tok-x, .live-svg .tok-ball, .live-svg .matchups { pointer-events: none; }
 /* Live: the status line says what the defense is playing */
 .live-hint.on { color: var(--brand-text); font-weight: 700; font-size: 0.95rem; }
+
+/* Order of actions (whiteboard panel) */
+.order-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; background: var(--surface); display: grid; gap: 8px; }
+.order-head { display: flex; justify-content: space-between; align-items: baseline; }
+.order-head .eyebrow { margin: 0; }
+.order-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.order-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 4px 6px; border-radius: 8px; border: 1px solid transparent; }
+.order-row.on { border-color: var(--brand-text); background: var(--brand-soft); }
+.order-row.tied { margin-top: -2px; }
+.order-pick { flex: 1 1 120px; min-width: 0; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 4px 0; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.92rem; color: var(--fg); }
+.order-num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 0.85rem; }
+.order-link { font-size: 0.8rem; }
+.order-tools { display: flex; align-items: center; gap: 4px; }
+.order-tie { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--fg-muted); cursor: pointer; white-space: nowrap; margin-right: 4px; }
+.order-tie input { width: 16px; height: 16px; accent-color: var(--brand); }
+.order-tools .btn.icon.small { width: 30px; min-height: 30px; padding: 0; font-size: 0.7rem; }

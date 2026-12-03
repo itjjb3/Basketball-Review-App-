@@ -373,7 +373,33 @@
       .map((t) => (t.t === "x" ? xMarkup(t, face[t.id], jobs, opts) : tokenMarkup(t)))
       .join("");
     const mu = def ? matchupMarkup(frame, jobs, opts) : "";
-    return `${mu ? `<g class="matchups">${mu}</g>` : ""}<g class="strokes">${strokes}</g><g class="tokens">${toks}</g>`;
+    const badges = opts.order ? orderBadges(frame) : "";
+    return `${mu ? `<g class="matchups">${mu}</g>` : ""}<g class="strokes">${strokes}</g><g class="tokens">${toks}</g>${badges}`;
+  }
+
+  /* Whiteboard only: when a step has an order, a numbered dot near the start of each line
+     (tied lines share a number). */
+  function orderBadges(frame) {
+    const B = beats(frame);
+    if (!B) return "";
+    const num = {};
+    B.seqs.forEach((q, i) => (num[q] = i + 1));
+    return (frame.strokes || [])
+      .filter(isMove)
+      .map((s) => {
+        const poly = s.t === "pass" || s.t === "handoff" || s.t === "shot" ? [s.pts[0], s.pts[s.pts.length - 1]] : sampleSmooth(s.pts);
+        const L = polyLength(poly);
+        const k = L ? Math.min(0.5, 30 / L) : 0;
+        const p = pointAt(poly, k),
+          q = pointAt(poly, Math.min(1, k + 0.02));
+        const dx = q[0] - p[0],
+          dy = q[1] - p[1],
+          n = Math.hypot(dx, dy) || 1;
+        const x = p[0] - (dy / n) * 13,
+          y = p[1] + (dx / n) * 13;
+        return `<g class="order-badge" data-order="${esc(s.id)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" /><text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${num[seqOf(s)]}</text></g>`;
+      })
+      .join("");
   }
 
   /* A static picture of one frame, cropped to where the action is. */
@@ -458,7 +484,7 @@
       const last = phases[phases.length - 1];
       if (pid && last && last.kind === "carry" && last.pid === pid && last.sids) last.sids.push(s.id);
       else if (pid) phases.push({ kind: "carry", pid, sids: [s.id] });
-      else phases.push({ kind: "fly", t: s.t, poly: bp });
+      else phases.push({ kind: "fly", t: s.t, poly: bp, sid: s.id });
       at = s.pts[s.pts.length - 1];
       if (s.t === "shot") {
         shot = true;
@@ -563,13 +589,44 @@
 
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
+  /* The order of actions in a step. Each player or ball line can carry an order number
+     (seq: 1, 2, 3...; lines with the same number move together, no number counts as 1).
+     Returns null when everything goes at once (one group), else each line's time window
+     [a, b] in 0..1, weighted by the longest line in each group (passes are quicker). */
+  // (Lock Left's own defender lines, "dz...", aren't part of the order.)
+  const isMove = (s) => s && s.pts && s.pts.length > 1 && !/^dz/.test(s.id || "") && (PLAYER_MOVES.includes(s.t) || s.t in BALL_MOVES);
+  const seqOf = (s) => (s && s.seq > 0 ? s.seq : 1);
+  function beats(frame) {
+    const moves = (frame.strokes || []).filter(isMove);
+    const seqs = [...new Set(moves.map(seqOf))].sort((a, b) => a - b);
+    if (seqs.length < 2) return null;
+    const wt = {};
+    moves.forEach((s) => {
+      const L = polyLength(s.t === "pass" || s.t === "handoff" || s.t === "shot" ? ballPoly(s) : sampleSmooth(s.pts));
+      const w = s.t === "pass" || s.t === "handoff" || s.t === "shot" ? Math.max(30, L * 0.45) : Math.max(40, L);
+      wt[seqOf(s)] = Math.max(wt[seqOf(s)] || 0, w);
+    });
+    const total = seqs.reduce((sum, q) => sum + wt[q], 0);
+    const win = {};
+    let acc = 0;
+    seqs.forEach((q) => {
+      win[q] = [acc / total, (acc + wt[q]) / total];
+      acc += wt[q];
+    });
+    const sid = {};
+    moves.forEach((s) => (sid[s.id] = win[seqOf(s)]));
+    return { n: seqs.length, seqs, win, sid };
+  }
+
   /* Where everyone is at time t (0..1) of the step from fromFrame to toFrame.
      The ball has phases: in a player's hand (it stays at his hand while he dribbles
      or moves) and in the air (pass, handoff, shot). A player who dribbles and then
      gives it up gets there first, so the pass or handoff comes after he arrives. */
   function tween(fromFrame, toFrame, t) {
     const paths = assignPaths(fromFrame);
-    const e = ease(t);
+    const B = beats(fromFrame);
+    // With an order, time runs straight and each action eases on its own.
+    const e = B ? t : ease(t);
     const fromTok = (id) => (fromFrame.tokens || []).find((f) => f.id === id);
     const toTok = (id) => (toFrame.tokens || []).find((f) => f.id === id);
     const ballT = (fromFrame.tokens || []).find((x) => x.t === "ball");
@@ -590,15 +647,74 @@
       const pts = (poly.parts || []).filter((x) => ph.sids.includes(x.sid));
       return Math.max(40, pts.reduce((sum, x) => sum + polyLength(poly.slice(x.from, x.to + 1)), 0));
     };
-    let acc = 0;
-    const total = phases.reduce((sum, ph) => sum + weight(ph), 0) || 1;
-    phases.forEach((ph) => {
-      ph.a = acc / total;
-      acc += weight(ph);
-      ph.b = phases.length === 1 ? 1 : acc / total;
-    });
+    if (B) orderedPhases();
+    else {
+      let acc = 0;
+      const total = phases.reduce((sum, ph) => sum + weight(ph), 0) || 1;
+      phases.forEach((ph) => {
+        ph.a = acc / total;
+        acc += weight(ph);
+        ph.b = phases.length === 1 ? 1 : acc / total;
+      });
+    }
+    // In order: each player moves through his lines in their windows and stands still between.
+    function partWindow(pid) {
+      const parts = (paths[pid] && paths[pid].parts) || [];
+      const ws = parts.map((x) => B.sid[x.sid]).filter(Boolean);
+      return ws.length ? [Math.min(...ws.map((w) => w[0])), Math.max(...ws.map((w) => w[1]))] : [0, 1];
+    }
+    function orderedPhases() {
+      // Each ball phase takes the window of its line(s); phases sharing a window split it.
+      phases.forEach((ph) => {
+        if (ph.kind === "fly") ph.w = B.sid[ph.sid] || [0, 1];
+        else if (ph.sids) {
+          const ws = ph.sids.map((s) => B.sid[s]).filter(Boolean);
+          ph.w = ws.length ? [Math.min(...ws.map((w) => w[0])), Math.max(...ws.map((w) => w[1]))] : partWindow(ph.pid);
+        } else ph.w = partWindow(ph.pid);
+      });
+      for (let i = 0; i < phases.length; ) {
+        let j = i;
+        while (j + 1 < phases.length && phases[j + 1].w[0] === phases[i].w[0] && phases[j + 1].w[1] === phases[i].w[1]) j++;
+        const grp = phases.slice(i, j + 1);
+        const tot = grp.reduce((sum, ph) => sum + weight(ph), 0) || 1;
+        let acc = 0;
+        grp.forEach((ph) => {
+          ph.a = phases[i].w[0] + ((phases[i].w[1] - phases[i].w[0]) * acc) / tot;
+          acc += weight(ph);
+          ph.b = phases[i].w[0] + ((phases[i].w[1] - phases[i].w[0]) * acc) / tot;
+        });
+        i = j + 1;
+      }
+      // The ball can't leave before it gets there: windows run forward.
+      let prev = 0;
+      phases.forEach((ph) => {
+        const span = ph.b - ph.a;
+        if (ph.a < prev) {
+          ph.a = prev;
+          ph.b = Math.min(1, Math.max(ph.b, ph.a + span));
+        }
+        if (ph.b < ph.a) ph.b = ph.a;
+        prev = ph.b;
+      });
+    }
+    if (B)
+      Object.keys(paths).forEach((pid) => {
+        const poly = paths[pid];
+        if (!poly.parts || clocks[pid]) return;
+        const pts = [[0, 0]];
+        let last = 0;
+        poly.parts.forEach((x) => {
+          const w = B.sid[x.sid] || [0, 1];
+          const a = Math.max(w[0], last),
+            b = Math.max(w[1], a);
+          pts.push([a, fracAt(poly, x.from)], [b, fracAt(poly, x.to)]);
+          last = b;
+        });
+        if (last < 1) pts.push([1, 1]);
+        clocks[pid] = pts;
+      });
     phases.forEach((ph, i) => {
-      if (ph.kind !== "carry" || clocks[ph.pid]) return;
+      if (B || ph.kind !== "carry" || clocks[ph.pid]) return;
       const poly = paths[ph.pid] || [];
       let f0 = 0,
         f1 = 1;
@@ -625,7 +741,9 @@
         if (time <= c[i][0]) {
           const [t0, f0] = c[i - 1],
             [t1, f1] = c[i];
-          return t1 > t0 ? f0 + ((time - t0) / (t1 - t0)) * (f1 - f0) : f1;
+          if (!(t1 > t0)) return f1;
+          const u = (time - t0) / (t1 - t0);
+          return f0 + (B ? ease(u) : u) * (f1 - f0);
         }
       }
       return c[c.length - 1][1];
@@ -658,7 +776,8 @@
       let at = null;
       for (let i = 0; i < phases.length; i++) {
         const ph = phases[i];
-        const u = ph.b > ph.a ? Math.max(0, Math.min(1, (e - ph.a) / (ph.b - ph.a))) : 1;
+        let u = ph.b > ph.a ? Math.max(0, Math.min(1, (e - ph.a) / (ph.b - ph.a))) : B && e < ph.b ? 0 : 1;
+        if (B && ph.kind === "fly") u = ease(u);
         let end;
         if (ph.kind === "carry") {
           const c0 = posOf(ph.pid, ph.a),
@@ -702,15 +821,23 @@
     // Start from the next frame's tokens at the old positions, with the old strokes fading.
     const p0 = tween(from, to, 0);
     const startTokens = (to.tokens || []).map((tk) => (p0[tk.id] ? { ...tk, x: p0[tk.id][0], y: p0[tk.id][1] } : tk));
-    layer.innerHTML = `<g class="strokes fading">${(from.strokes || []).map((s) => strokeMarkup(s, s.t === "screen" ? { screenFace: screenFace(from, s) } : {})).join("")}</g>` + frameMarkup({ tokens: startTokens, strokes: [] }, opts).replace('<g class="strokes"></g>', "");
+    // With an order, each line stays dark until its action is done, then fades.
+    const B = beats(from);
+    const oldLine = (s) => strokeMarkup(s, s.t === "screen" ? { screenFace: screenFace(from, s) } : {});
+    const oldLines = B
+      ? `<g class="strokes">${(from.strokes || []).map((s) => `<g class="seq-line" data-end="${B.sid[s.id] ? B.sid[s.id][1] : 0}">${oldLine(s)}</g>`).join("")}</g>`
+      : `<g class="strokes fading">${(from.strokes || []).map(oldLine).join("")}</g>`;
+    layer.innerHTML = oldLines + frameMarkup({ tokens: startTokens, strokes: [] }, opts).replace('<g class="strokes"></g>', "");
     const els = {};
     layer.querySelectorAll(".tok").forEach((el) => (els[el.dataset.tok] = el));
     // The defense moves and turns with the ball as it moves (Lock Left's string).
     const live = BH.defense && BH.defense.liveStep ? BH.defense.liveStep(from, to, opts) : null;
     const muLines = Array.from(layer.querySelectorAll(".matchups line"));
+    const seqLines = Array.from(layer.querySelectorAll(".seq-line"));
     let lastKey = null;
     const show = (t) => {
       const pos = tween(from, to, t);
+      seqLines.forEach((g) => g.classList.toggle("done", t >= +g.dataset.end - 0.001));
       const L = live ? live(pos, t) : null;
       if (L) {
         Object.assign(pos, L.pos);
@@ -759,7 +886,7 @@
         });
     };
     show(0);
-    const dur = 1150;
+    const dur = 1150 + (B ? 700 * (B.n - 1) : 0);
     return new Promise((resolve) => {
       const t0 = performance.now();
       const frameFn = (now) => {
@@ -872,6 +999,9 @@
     shotCurve,
     animateStep,
     tween,
+    beats,
+    isMove,
+    seqOf,
     dist,
     Player,
     empty: (court = "half") => ({ court, frames: [{ tokens: [], strokes: [] }] }),

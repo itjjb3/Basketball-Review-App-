@@ -233,10 +233,48 @@
     segs.forEach((g) => addToCall(g.id, { silent: true, to: g.to, read: g.read }));
     S.step = Math.min(S.step, S.board.frames.length - 1);
   }
+  /* Who the Rabbit is for the next action. It starts as the 4 (and the 5 is the Dragon).
+     The two switch jobs when the Rabbit is the one who runs a Rub, Twist or Pitch (passes,
+     hands off or catches in it): he's now the Dragon, and the other one is the Rabbit for
+     Gets, Twirls and post ups. A drawn play can also hand off the job: if it ends with the
+     Rabbit out on the perimeter and the Dragon inside (Power Chin), they switch. */
+  const ENGAGE = ["rub", "twist", "pitch"];
+  function rabbitInCall() {
+    const fr = S.board.frames;
+    const os = ((fr[0] && fr[0].tokens) || []).filter((t) => t.t === "o");
+    let rab = (os.find((t) => t.n === "4") || {}).id || null;
+    let drag = (os.find((t) => t.n === "5") || {}).id || null;
+    const flat = [];
+    S.segs.forEach((g) => (g.parts ? g.parts.forEach((x) => flat.push(x)) : flat.push(g)));
+    const holderAt = (i) => {
+      const b = fr[i] && (fr[i].tokens || []).find((t) => t.t === "ball");
+      return b && b.h ? b.h : null;
+    };
+    flat.forEach((g, k) => {
+      const it = segItem(g);
+      if (!it) return;
+      const end = k + 1 < flat.length ? flat[k + 1].start : fr.length - 1;
+      if (!BH.isAuto(it)) {
+        // Where everyone stands when the play ends (the next action's lines start from there).
+        let f = fr[end];
+        if (k + 1 === flat.length && f && f.strokes && f.strokes.length) f = D().advanceFrame(f);
+        const r = E().rabbitAfter(f, rab);
+        if (r && r !== rab) [rab, drag] = r === drag ? [drag, rab] : [r, rab];
+        return;
+      }
+      if (!ENGAGE.includes(it.rule)) return;
+      const h0 = holderAt(g.start);
+      let rec = null;
+      for (let i = g.start + 1; i <= end && !rec; i++) if (holderAt(i) && holderAt(i) !== h0) rec = holderAt(i);
+      const engaged = [h0, rec].filter(Boolean);
+      if (rab && drag && engaged.includes(rab) && !engaged.includes(drag)) [rab, drag] = [drag, rab];
+    });
+    return { rabbit: rab, dragon: drag };
+  }
   function appendRule(it, opts) {
     // Straight out of a trigger, the trigger's down screen is the backside action.
     const prev = segItem(S.segs[S.segs.length - 1]);
-    const res = E().extend(S.board.frames, it.rule, { noBackside: !!(prev && prev.kind === "trigger"), defense: S.defense, to: opts.to, read: opts.read });
+    const res = E().extend(S.board.frames, it.rule, { noBackside: !!(prev && prev.kind === "trigger"), defense: S.defense, to: opts.to, read: opts.read, ...rabbitInCall() });
     if (res.error) {
       if (!opts.silent) BH.toast(`Couldn't run ${it.name}: ${res.error}`);
       return false;
@@ -407,7 +445,7 @@
       courtG.innerHTML = BH.court.markup(mode);
       courtG.dataset.mode = mode;
     }
-    svg.querySelector(".diagram-layer").innerHTML = D().frameMarkup(shownFrame(), { interactive: true, hl: S.hl, stance: S.stance, selX: S.selX });
+    svg.querySelector(".diagram-layer").innerHTML = D().frameMarkup(shownFrame(), { interactive: true, hl: S.hl, stance: S.stance, selX: S.selX, order: true });
     svg.querySelector(".handle-layer").innerHTML = handlesMarkup();
     if (S.sel) {
       const el = svg.querySelector(`.diagram-layer [data-stroke="${CSS.escape(S.sel)}"]`);
@@ -513,6 +551,7 @@
         S.sel = stEl ? stEl.dataset.stroke : null;
         S.selX = null;
         drawBoard();
+        renderInfo();
         return;
       }
       const id = tokEl.dataset.tok;
@@ -695,6 +734,9 @@
       }
       snapshot();
       if (S.color) stroke.c = S.color;
+      // Lines play in the order they're drawn: a new one goes after the rest of this step.
+      const moves = (frame().strokes || []).filter(D().isMove);
+      if (D().isMove(stroke) && moves.length) stroke.seq = Math.max(...moves.map(D().seqOf)) + 1;
       frame().strokes.push(stroke);
       S.sel = stroke.t === "pen" || stroke.t === "shot" ? null : stroke.id;
       changed();
@@ -1346,6 +1388,123 @@
     BH.toast(`Switch: X${a} and X${b} swap men from here on.`);
   }
   /* The defense box on the right: tap a job to light up the X doing it. */
+  /* ---------- order of actions in this step ---------- */
+  // The step's player and ball lines in play order, with "tied" = same time as the one above.
+  function orderRows() {
+    const moves = (frame().strokes || []).filter(D().isMove);
+    const idx = new Map(moves.map((s, i) => [s.id, i]));
+    const sorted = moves.slice().sort((a, b) => D().seqOf(a) - D().seqOf(b) || idx.get(a.id) - idx.get(b.id));
+    return sorted.map((s, i) => ({ s, tied: i > 0 && D().seqOf(s) === D().seqOf(sorted[i - 1]) }));
+  }
+  function describeLine(s) {
+    const f = frame();
+    const toks = (f.tokens || []).filter((t) => t.t === "o" || t.t === "x");
+    const paths = D().assignPaths(f);
+    const name = (t) => (t ? (t.t === "x" ? "X" : "") + (t.n || "?") : "?");
+    const endOf = (t) => (paths[t.id] ? paths[t.id][paths[t.id].length - 1] : [t.x, t.y]);
+    const near = (pt, useEnd) => {
+      let best = null,
+        bd = 45;
+      toks.forEach((t) => {
+        const q = useEnd ? endOf(t) : [t.x, t.y];
+        const dd = D().dist(q, pt);
+        if (dd < bd) (bd = dd), (best = t);
+      });
+      return best;
+    };
+    const owner = toks.find((t) => paths[t.id] && (paths[t.id].parts || []).some((x) => x.sid === s.id));
+    const a = s.pts[0],
+      b = s.pts[s.pts.length - 1];
+    if (s.t === "cut") return `${name(owner)} cuts`;
+    if (s.t === "screen") return `${name(owner)} screens`;
+    if (s.t === "dribble") return `${name(owner)} dribbles`;
+    if (s.t === "shot") return `${name(near(a, true) || near(a))} shoots`;
+    const label = s.t === "handoff" ? "Handoff" : "Pass";
+    const from = near(a, true) || near(a),
+      to = near(b, true);
+    return `${label} ${name(from)}${to && to !== from ? " → " + name(to) : ""}`;
+  }
+  function orderBoxMarkup() {
+    const rows = orderRows();
+    if (rows.length < 2) return "";
+    const ordered = rows.some((r) => !r.tied && r !== rows[0]);
+    let k = 0;
+    const items = rows
+      .map((r, i) => {
+        if (!r.tied) k++;
+        return `<li class="order-row${S.sel === r.s.id ? " on" : ""}${r.tied ? " tied" : ""}" data-sid="${esc(r.s.id)}">
+          <button class="order-pick" data-act="pick">${r.tied ? '<span class="order-link" aria-label="Same time as the one above">🔗</span>' : ""}<span class="order-num">${ordered ? k : 1}</span><span>${esc(describeLine(r.s))}</span></button>
+          <span class="order-tools">
+            ${i > 0 ? `<label class="order-tie" title="This action moves at the same time as the one above"><input type="checkbox" data-act="tie" ${r.tied ? "checked" : ""}> Same time</label>` : ""}
+            <button class="btn icon small" data-act="up" ${i ? "" : "disabled"} aria-label="Earlier">▲</button>
+            <button class="btn icon small" data-act="down" ${i < rows.length - 1 ? "" : "disabled"} aria-label="Later">▼</button>
+          </span></li>`;
+      })
+      .join("");
+    return `<div class="order-box"><div class="order-head"><p class="eyebrow">Order of actions</p>${ordered ? '<button class="linkish" data-act="all-once">All at once</button>' : ""}</div>
+      <ol class="order-list">${items}</ol>
+      <p class="muted small">${ordered ? "Top to bottom. Check <b>Same time</b> to link an action to the one above it." : "Everything in this step moves at once. Use ▲ ▼ to put them in order."}</p></div>`;
+  }
+  function setOrder(rows) {
+    let k = 0;
+    rows.forEach((r, i) => {
+      if (i === 0 || !r.tied) k++;
+      r.s.seq = k;
+    });
+    if (k < 2) rows.forEach((r) => delete r.s.seq);
+    const ids = new Set(rows.map((r) => r.s.id));
+    const f = frame();
+    f.strokes = (f.strokes || []).filter((s) => !ids.has(s.id)).concat(rows.map((r) => r.s));
+  }
+  function wireOrderBox(box) {
+    const ob = BH.$(".order-box", box);
+    if (!ob) return;
+    ob.addEventListener("click", (e) => {
+      const el = e.target.closest("[data-act]");
+      if (!el || el.tagName === "INPUT") return;
+      const act = el.dataset.act;
+      if (act === "all-once") {
+        snapshot();
+        (frame().strokes || []).forEach((s) => delete s.seq);
+        return changed();
+      }
+      const li = el.closest(".order-row");
+      if (!li) return;
+      const rows = orderRows();
+      const i = rows.findIndex((r) => r.s.id === li.dataset.sid);
+      if (i < 0) return;
+      if (act === "pick") {
+        S.sel = rows[i].s.id;
+        S.selX = null;
+        drawBoard();
+        return renderInfo();
+      }
+      const j = act === "up" ? i - 1 : act === "down" ? i + 1 : -1;
+      if (j < 0 || j >= rows.length) return;
+      snapshot();
+      // An untouched step: everything was at once, so give it the order on screen first.
+      if (!rows.some((r, n) => n > 0 && !r.tied)) rows.forEach((r) => (r.tied = false));
+      [rows[i], rows[j]] = [rows[j], rows[i]];
+      rows[i].tied = false;
+      rows[j].tied = false;
+      rows[0].tied = false;
+      setOrder(rows);
+      S.sel = rows[j].s.id;
+      changed();
+    });
+    ob.addEventListener("change", (e) => {
+      const el = e.target.closest('[data-act="tie"]');
+      if (!el) return;
+      const rows = orderRows();
+      const i = rows.findIndex((r) => r.s.id === el.closest(".order-row").dataset.sid);
+      if (i <= 0) return;
+      snapshot();
+      rows[i].tied = el.checked;
+      setOrder(rows);
+      changed();
+    });
+  }
+
   function defBoxMarkup() {
     const f = shownFrame();
     if (!BH.defense || !(f.tokens || []).some((t) => t.t === "x")) return "";
@@ -1539,7 +1698,7 @@
           }
           <button class="btn ${S.segs.length > 1 ? "primary" : "ghost"}" data-act="save-new">${icons.plus} Save ${S.segs.length > 1 ? "this call" : ""} as a new item</button></div>`
       : "";
-    const defBox = defBoxMarkup();
+    const defBox = defBoxMarkup() + orderBoxMarkup();
     if (!it) {
       box.innerHTML = `${defBox}
         <div class="info-card">
@@ -1554,6 +1713,7 @@
             <li><b>Players:</b> tap one in the tray, then drag it where it goes.</li>
             <li><b>Lines:</b> drag from where it starts to where it ends for a straight line. Drag the dot in the middle to bend it, or the end dots to move it. Tap a line with Move to edit it later; Delete or Erase removes it.</li>
             <li>Start a pass at the end of a dribble and the ball follows both.</li>
+            <li><b>Order:</b> lines play in the order you draw them. Use <b>Order of actions</b> on the right to move one earlier or later, or check <b>Same time</b> to link it to the one above.</li>
             <li><b>Next step</b> moves everyone to the end of their line so you can draw the next part.</li>
           </ol>
           ${coachBox}
@@ -1581,6 +1741,7 @@
         </div>`;
     }
     wireDefBox(box);
+    wireOrderBox(box);
     const reset = BH.$('[data-act="reset"]', box);
     if (reset)
       reset.addEventListener("click", () => {

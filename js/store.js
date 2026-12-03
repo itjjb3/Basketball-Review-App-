@@ -67,7 +67,7 @@
         court: it.diagram.court === "full" ? "full" : "half",
         frames: it.diagram.frames.map((f) => ({
           tokens: (f.tokens || []).filter((t) => t && isFinite(t.x) && isFinite(t.y)).map(normalizeToken),
-          strokes: (f.strokes || []).filter((s) => s && Array.isArray(s.pts) && s.pts.length > 1).map((s) => ({ id: String(s.id || BH.uid("s")), t: s.t, pts: s.pts.map((p) => [+p[0], +p[1]]), ...(s.c ? { c: String(s.c) } : {}) })),
+          strokes: (f.strokes || []).filter((s) => s && Array.isArray(s.pts) && s.pts.length > 1).map((s) => ({ id: String(s.id || BH.uid("s")), t: s.t, pts: s.pts.map((p) => [+p[0], +p[1]]), ...(s.c ? { c: String(s.c) } : {}), ...(Number.isInteger(s.seq) && s.seq >= 1 && s.seq <= 30 ? { seq: s.seq } : {}) })),
         })),
       };
     }
