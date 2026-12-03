@@ -832,6 +832,7 @@
       "summary": "When added to the call bar, the actions keep repeating, moving the ball side to side when they can.",
       "keys": [
         "Repeats the actions only. Triggers like 5 Thru don't repeat.",
+        "Right after a drawn play (Chin, Power Chin, Thumb Down Chin), it runs the play again side to side, restarting where the main action keeps going",
         "Rub and Twist run their backside down screen on each repeat",
         "Run it keeps the possession going until you pause"
       ],

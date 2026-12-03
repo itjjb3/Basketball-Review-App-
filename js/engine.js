@@ -632,6 +632,124 @@
     return job ? { ...DF.demo(), hl: job } : null;
   };
 
+  /* ---- Continuity for a drawn play (Chin, Thumb Down Chin...) ----
+     From where everyone ends up, run the play again: pick a step of the play to restart
+     from and, if it fits better, flip it to the other side. Each player takes the job of
+     whoever stood nearest his spot at that step (the man with the ball takes the ball),
+     walks or dribbles there (the bridge step), then the play runs from that step on. */
+  const perms = (arr) => (arr.length <= 1 ? [arr] : arr.flatMap((x, i) => perms([...arr.slice(0, i), ...arr.slice(i + 1)]).map((r) => [x, ...r])));
+  function playSpots(f, flip) {
+    const os = offense(f);
+    const h = holder(f);
+    return os.map((t) => ({ id: t.id, at: flip ? [500 - t.x, t.y] : [t.x, t.y], ball: !!(h && h.id === t.id) }));
+  }
+  /* Best jobs for the players in `end` to take the spots of the play at frame `pf`.
+     Returns {map: playId -> boardId, cost, walks: [{id, from, to}]} or null. */
+  function bestJobs(end, pf, flip) {
+    const os = offense(end);
+    const spots = playSpots(pf, flip);
+    if (os.length !== spots.length || !os.length || os.length > 6) return null;
+    const h = holder(end);
+    const bi = spots.findIndex((x) => x.ball);
+    let best = null;
+    perms(os.map((_, i) => i)).forEach((order) => {
+      // order[j] = index of the board player who takes spot j
+      if (h && bi >= 0 && os[order[bi]].id !== h.id) return;
+      let cost = 0;
+      for (let j = 0; j < spots.length; j++) cost += dist(P(os[order[j]]), spots[j].at);
+      if (!best || cost < best.cost) best = { order, cost };
+    });
+    if (!best) return null;
+    const map = {};
+    const walks = [];
+    spots.forEach((sp, j) => {
+      const t = os[best.order[j]];
+      map[sp.id] = t.id;
+      walks.push({ id: t.id, from: P(t), to: sp.at, ball: sp.ball });
+    });
+    return { map, cost: best.cost, walks, max: Math.max(...walks.map((w) => dist(w.from, w.to))) };
+  }
+  /* Steps of the play the repeat may start from: ones with lines (and not the last frame). */
+  function restartSteps(pfs) {
+    const out = [];
+    for (let k = 0; k < pfs.length - 1; k++) if ((pfs[k].strokes || []).some((z) => z.pts && z.pts.length > 1 && !/^dz/.test(z.id || ""))) out.push(k);
+    return out;
+  }
+  /* Choose where to restart. opts.steps limits the steps; opts.flip: true/false/"auto". */
+  function planRepeat(end, pfs, opts = {}) {
+    // cover[k]: how many of the play's main actions (screens, handoffs, Twist...) run from step k on.
+    // When the play has any, a trip must keep at least one, so the repeat still looks like the play.
+    const cover = opts.cover || null;
+    const hasMain = cover && cover.some((c) => c > 0);
+    const steps = (opts.steps || restartSteps(pfs)).filter((k) => k < pfs.length - 1 && (!hasMain || cover[k] > 0));
+    const flips = opts.flip === "auto" || opts.flip == null ? [false, true] : [!!opts.flip];
+    let best = null;
+    steps.forEach((k) =>
+      flips.forEach((flip) => {
+        const j = bestJobs(end, pfs[k], flip);
+        if (!j) return;
+        // Short walks to the restart spots (no one walking far), and as much of the play as fits:
+        // each main action kept is worth about 15 feet of walking.
+        const score = cover ? j.cost + 1.5 * j.max - 150 * (cover[k] || 0) : j.cost + k * 15;
+        if (!best || score < best.score) best = { k, flip, ...j, score };
+      })
+    );
+    return best;
+  }
+  /* The play's frames k..end, players renamed onto the board's, flipped if asked. */
+  function replayFrames(pfs, k, flip, map, labels) {
+    const X = (x) => (flip ? 500 - x : x);
+    return pfs.slice(k).map((f) => ({
+      tokens: (f.tokens || [])
+        .filter((t) => t.t === "o" || t.t === "ball")
+        .map((t) => {
+          if (t.t === "ball") return { ...t, x: X(t.x), ...(t.h ? { h: map[t.h] || t.h } : {}) };
+          const id = map[t.id] || t.id;
+          return { ...t, id, n: labels[id] != null ? labels[id] : t.n, x: X(t.x) };
+        }),
+      strokes: (f.strokes || [])
+        .filter((z) => !/^dz/.test(z.id || ""))
+        .map((z) => ({ ...z, id: BH.uid("s"), pts: z.pts.map((q) => [X(q[0]), q[1]]) })),
+    }));
+  }
+  /* One more trip through a drawn play. frames: the board's frames (the last is where
+     everyone is now). pfs: the play's frames. Returns {frames, start, plan} or {error}. */
+  function repeatDrawn(frames, pfs, opts = {}) {
+    if (!frames.length || !pfs || pfs.length < 2) return { error: "no play" };
+    const out = frames.map((f) => f);
+    let end = out[out.length - 1];
+    if (end.strokes && end.strokes.length) {
+      end = D().advanceFrame(end);
+      out.push(end);
+    }
+    const plan = planRepeat(end, pfs, opts);
+    if (!plan) return { error: "the players don't match the play" };
+    const labels = {};
+    offense(end).forEach((t) => (labels[t.id] = t.n));
+    const start = out.length - 1;
+    const bridge = plan.walks.filter((w) => dist(w.from, w.to) > 12);
+    const rep = replayFrames(pfs, plan.k, plan.flip, plan.map, labels);
+    if (bridge.length) {
+      // The bridge step: everyone gets to his spot (the ball handler dribbles there).
+      out[start] = {
+        ...end,
+        tokens: (end.tokens || []).filter((t) => t.t === "o" || t.t === "ball"),
+        strokes: bridge.map((w) => ({ id: BH.uid("s"), t: w.ball ? "dribble" : "cut", pts: [w.from, lerp(w.from, w.to, 0.5), w.to] })),
+      };
+      // Make the replay start exactly where the bridge ends.
+      const arrived = D().advanceFrame(out[start]);
+      const ballNow = (arrived.tokens || []).find((t) => t.t === "ball");
+      const ballRep = rep[0].tokens.find((t) => t.t === "ball");
+      if (ballNow && ballRep) Object.assign(ballRep, { x: ballNow.x, y: ballNow.y });
+      out.push(...rep);
+    } else {
+      // Close enough already: start the play right here.
+      out[start] = rep[0];
+      out.push(...rep.slice(1));
+    }
+    return { frames: out, start, plan: { k: plan.k, flip: plan.flip, cost: Math.round(plan.cost), max: Math.round(plan.max), bridge: bridge.length } };
+  }
+
   BH.engine = {
     RULES,
     LIST: Object.keys(RULES).map((id) => ({ id, label: RULES[id].label })),
@@ -641,5 +759,8 @@
     demo,
     holder,
     rabbitAfter,
+    repeatDrawn,
+    planRepeat,
+    restartSteps,
   };
 })();

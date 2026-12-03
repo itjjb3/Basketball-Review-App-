@@ -789,3 +789,12 @@ body[data-view="live"] main { max-width: none; padding: 0; }
 .order-tie { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--fg-muted); cursor: pointer; white-space: nowrap; margin-right: 4px; }
 .order-tie input { width: 16px; height: 16px; accent-color: var(--brand); }
 .order-tools .btn.icon.small { width: 30px; min-height: 30px; padding: 0; font-size: 0.7rem; }
+
+/* Play reader: our terms in each step */
+.play-read { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.play-read li { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: baseline; }
+.step-n { flex: none; font-family: var(--font-display); font-weight: 700; font-size: 0.85rem; color: var(--fg-muted); min-width: 52px; }
+.term-chip small { font-weight: 500; color: var(--fg-muted); margin-left: 2px; }
+.term-chip.plain { background: transparent; border-style: dashed; cursor: default; }
+.step-read { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; background: var(--surface); display: grid; gap: 6px; }
+.step-read .eyebrow { margin: 0; }

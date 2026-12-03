@@ -153,6 +153,13 @@
           )
           .join("")}`
       : "";
+    // What's in this play: our terms the reader finds in each step of a drawn play.
+    const readSteps = BH.reader && BH.hasDiagram(it) && !["defense", "formation", "term"].includes(it.kind) ? BH.reader.read(it.diagram) : [];
+    const readMarkup = readSteps.some((st) => st.length)
+      ? `<h2>What's in this play</h2><ol class="play-read">${readSteps
+          .map((st, i) => (st.length ? `<li><span class="step-n">Step ${i + 1}</span><span class="related">${BH.reader.chips(st)}</span></li>` : ""))
+          .join("")}</ol>`
+      : "";
     root.innerHTML = `
       <section class="view-item">
         <a class="back" href="#playbook">${icons.prev} Playbook</a>
@@ -169,9 +176,10 @@
             <h1>${esc(it.name)}</h1>
             ${it.call ? `<p class="call big"><span>Call</span> ${esc(it.call)}</p>` : ""}
             ${it.summary ? `<p class="item-summary">${esc(it.summary)}</p>` : ""}
-            ${auto && !dg ? `<p class="auto-note">${icons.info} On the whiteboard, add ${esc(it.name)} after your actions and it runs them again from the other side.</p>` : ""}
+            ${auto && !dg ? `<p class="auto-note">${icons.info} On the whiteboard, add ${esc(it.name)} after your actions${it.rule === "continuity" ? " or a play you drew" : ""} and it runs them again from the other side.</p>` : ""}
             ${it.keys.length ? `<h2>Keys</h2><ul class="keys">${it.keys.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
             ${it.reads.length ? `<h2>Reads</h2><ul class="reads">${it.reads.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+            ${readMarkup}
             <div class="item-actions">
               <a class="btn primary" href="#board" data-open-board="${esc(it.id)}">${icons.board} Open on whiteboard</a>
               <a class="btn" href="#study" data-study-kind="${esc(it.kind)}">${icons.cards} Study ${esc(k.label.toLowerCase())}</a>

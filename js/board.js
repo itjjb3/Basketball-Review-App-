@@ -325,17 +325,38 @@
     if (parts.length) cont.cycles = (cont.cycles || 0) + 1;
     return parts.length;
   }
+  /* Continuity right after a drawn play (Chin, Thumb Down Chin...): run the play again from
+     where everyone ended. It restarts at the step that keeps the play's main action (its
+     screens, handoffs, Twist...) with the shortest walk to the spots, flipped to the other
+     side when that fits better. */
+  function lastDrawnPlay() {
+    const g = S.segs[S.segs.length - 1];
+    const it = segItem(g);
+    return it && !BH.isAuto(it) && BH.hasDiagram(it) && it.diagram.frames.length > 1 && it.kind !== "formation" ? it : null;
+  }
+  function runDrawnCycle(cont) {
+    const play = BH.store.get(cont.drawn);
+    if (!play || !BH.hasDiagram(play)) return 0;
+    const pfs = play.diagram.frames;
+    const res = E().repeatDrawn(S.board.frames, pfs, { flip: "auto", cover: BH.reader ? BH.reader.cover(play.diagram) : null });
+    if (res.error) return 0;
+    S.board.frames = res.frames;
+    cont.parts.push({ itemId: play.id, start: res.start });
+    cont.cycles = (cont.cycles || 0) + 1;
+    return 1;
+  }
   const START_CYCLES = 4;
   const MAX_CYCLES = 12;
   function runContinuity(it, opts) {
     const actions = baseActions(S.segs.length);
-    if (!actions.length) {
-      if (!opts.silent) BH.toast("Add some actions first. Continuity keeps running them side to side.");
+    const play = actions.length ? null : lastDrawnPlay();
+    if (!actions.length && !play) {
+      if (!opts.silent) BH.toast("Add a play or some actions first. Continuity keeps running them side to side.");
       return false;
     }
-    const cont = { id: BH.uid("g"), itemId: it.id, start: 0, parts: [], cycles: 0 };
+    const cont = { id: BH.uid("g"), itemId: it.id, start: 0, parts: [], cycles: 0, ...(play ? { drawn: play.id } : {}) };
     // Side to side twice (four trips); Run it keeps going from there.
-    for (let c = 0; c < START_CYCLES; c++) if (!runCycle(cont, actions)) break;
+    for (let c = 0; c < START_CYCLES; c++) if (!(play ? runDrawnCycle(cont) : runCycle(cont, actions))) break;
     if (!cont.parts.length) {
       if (!opts.silent) BH.toast("Continuity can't run from here.");
       return false;
@@ -350,7 +371,7 @@
     const cont = S.segs[S.segs.length - 1];
     const it = segItem(cont);
     if (!cont || !it || it.rule !== "continuity" || !cont.parts || (cont.cycles || 0) >= MAX_CYCLES) return false;
-    const ran = runCycle(cont, baseActions(S.segs.length - 1));
+    const ran = cont.drawn ? runDrawnCycle(cont) : runCycle(cont, baseActions(S.segs.length - 1));
     if (ran) renderCallBar();
     return ran > 0;
   }
@@ -1390,6 +1411,17 @@
   /* The defense box on the right: tap a job to light up the X doing it. */
   /* ---------- order of actions in this step ---------- */
   // The step's player and ball lines in play order, with "tied" = same time as the one above.
+  /* "This step": the terms the play reader finds in the step on screen. */
+  function stepReadMarkup() {
+    if (!BH.reader || !(frame().strokes || []).length) return "";
+    let terms = [];
+    try {
+      terms = BH.reader.readStep(S.board.frames, S.step);
+    } catch (e) {
+      return "";
+    }
+    return terms.length ? `<div class="step-read"><p class="eyebrow">This step</p><div class="related">${BH.reader.chips(terms)}</div></div>` : "";
+  }
   function orderRows() {
     const moves = (frame().strokes || []).filter(D().isMove);
     const idx = new Map(moves.map((s, i) => [s.id, i]));
@@ -1698,7 +1730,7 @@
           }
           <button class="btn ${S.segs.length > 1 ? "primary" : "ghost"}" data-act="save-new">${icons.plus} Save ${S.segs.length > 1 ? "this call" : ""} as a new item</button></div>`
       : "";
-    const defBox = defBoxMarkup() + orderBoxMarkup();
+    const defBox = defBoxMarkup() + orderBoxMarkup() + stepReadMarkup();
     if (!it) {
       box.innerHTML = `${defBox}
         <div class="info-card">
@@ -1707,7 +1739,7 @@
           <p>Draw anything here, or build a call. Lines that start on a player move that player when you hit <b>Run it</b>.</p>
           <ol class="howto">
             <li><b>Build the call:</b> tap a play from the Library, like 5 Thru, then tap actions like Rub, Twirl and Swing. Each one picks up where the last one ended.</li>
-            <li><b>Continuity</b> runs your actions again from the other side.</li>
+            <li><b>Continuity</b> keeps running your actions, or the play you drew, side to side.</li>
             <li><b>Defense:</b> tap Lock Left in the Library to put our X's on the offense. They move with the ball and rotate on a drive (Wall, Bear, the Gap and Deny snipe and grab); tap a job like Gap or Deny to light up who's doing it.</li>
             <li><b>Stance:</b> with Move, tap an X and drag his dot to turn him.</li>
             <li><b>Players:</b> tap one in the tray, then drag it where it goes.</li>
