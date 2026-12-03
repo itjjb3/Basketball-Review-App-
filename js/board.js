@@ -236,9 +236,25 @@
   /* Who the Rabbit is for the next action. It starts as the 4 (and the 5 is the Dragon).
      The two switch jobs when the Rabbit is the one who runs a Rub, Twist or Pitch (passes,
      hands off or catches in it): he's now the Dragon, and the other one is the Rabbit for
-     Gets, Twirls and post ups. A drawn play can also hand off the job: if it ends with the
-     Rabbit out on the perimeter and the Dragon inside (Power Chin), they switch. */
+     Gets, Twirls and post ups. A drawn play can also hand off the job: the big who set its
+     last screen is the Rabbit (in Power Chin Swing the passer, 5, sets the Chin screens; in Power Chin Keep the popper, 4, set the last one); with no
+     such screen, if it ends with the Rabbit out on the perimeter and the Dragon inside, they switch. */
   const ENGAGE = ["rub", "twist", "pitch"];
+  /* The big (one of `bigs`) who set the last screen in frames a..b-1, or null (no screen, a
+     guard set it, or both bigs screened together, like Power Double). */
+  function lastScreener(fr, a, b, bigs) {
+    for (let i = Math.min(b, fr.length) - 1; i >= a; i--) {
+      const f = fr[i];
+      const screens = (f.strokes || []).filter((z) => z.t === "screen" && z.pts && z.pts.length > 1).sort((x, y) => D().seqOf(x) - D().seqOf(y));
+      if (!screens.length) continue;
+      const paths = D().assignPaths(f);
+      const owners = screens.map((z) => Object.keys(paths).find((id) => (paths[id].parts || []).some((x) => x.sid === z.id))).filter(Boolean);
+      const last = owners[owners.length - 1];
+      const bigsIn = new Set(owners.filter((id) => bigs.includes(id)));
+      return last && bigs.includes(last) && bigsIn.size === 1 ? last : null;
+    }
+    return null;
+  }
   function rabbitInCall() {
     const fr = S.board.frames;
     const os = ((fr[0] && fr[0].tokens) || []).filter((t) => t.t === "o");
@@ -255,7 +271,14 @@
       if (!it) return;
       const end = k + 1 < flat.length ? flat[k + 1].start : fr.length - 1;
       if (!BH.isAuto(it)) {
-        // Where everyone stands when the play ends (the next action's lines start from there).
+        // The Rabbit sets our screens (the chin screens in Chin): if one of the bigs set the
+        // play's last screen on his own, he's the Rabbit when it ends.
+        const setter = lastScreener(fr, g.start, end, [rab, drag]);
+        if (setter) {
+          if (setter === drag) [rab, drag] = [drag, rab];
+          return;
+        }
+        // Otherwise by where everyone stands when the play ends (the next action's lines start from there).
         let f = fr[end];
         if (k + 1 === flat.length && f && f.strokes && f.strokes.length) f = D().advanceFrame(f);
         const r = E().rabbitAfter(f, rab);
@@ -1460,12 +1483,17 @@
     const rows = orderRows();
     if (rows.length < 2) return "";
     const ordered = rows.some((r) => !r.tied && r !== rows[0]);
+    // Why each line moves when it does (the order rules learned from the coach's Chin).
+    let why = {};
+    try {
+      why = BH.reader ? BH.reader.orderWhy(S.board.frames, S.step) : {};
+    } catch (e) {}
     let k = 0;
     const items = rows
       .map((r, i) => {
         if (!r.tied) k++;
         return `<li class="order-row${S.sel === r.s.id ? " on" : ""}${r.tied ? " tied" : ""}" data-sid="${esc(r.s.id)}">
-          <button class="order-pick" data-act="pick">${r.tied ? '<span class="order-link" aria-label="Same time as the one above">🔗</span>' : ""}<span class="order-num">${ordered ? k : 1}</span><span>${esc(describeLine(r.s))}</span></button>
+          <button class="order-pick" data-act="pick">${r.tied ? '<span class="order-link" aria-label="Same time as the one above">🔗</span>' : ""}<span class="order-num">${ordered ? k : 1}</span><span class="order-what">${esc(describeLine(r.s))}${ordered && why[r.s.id] ? `<small class="order-why">${esc(why[r.s.id])}</small>` : ""}</span></button>
           <span class="order-tools">
             ${i > 0 ? `<label class="order-tie" title="This action moves at the same time as the one above"><input type="checkbox" data-act="tie" ${r.tied ? "checked" : ""}> Same time</label>` : ""}
             <button class="btn icon small" data-act="up" ${i ? "" : "disabled"} aria-label="Earlier">▲</button>
@@ -1473,7 +1501,7 @@
           </span></li>`;
       })
       .join("");
-    return `<div class="order-box"><div class="order-head"><p class="eyebrow">Order of actions</p>${ordered ? '<button class="linkish" data-act="all-once">All at once</button>' : ""}</div>
+    return `<div class="order-box"><div class="order-head"><p class="eyebrow">Order of actions</p><span class="order-head-acts">${BH.reader ? '<button class="linkish" data-act="suggest" title="Put this step in order the way we run it: the easy basket first, pass and cut, get there before the catch">Suggest order</button>' : ""}${ordered ? '<button class="linkish" data-act="all-once">All at once</button>' : ""}</span></div>
       <ol class="order-list">${items}</ol>
       <p class="muted small">${ordered ? "Top to bottom. Check <b>Same time</b> to link an action to the one above it." : "Everything in this step moves at once. Use ▲ ▼ to put them in order."}</p></div>`;
   }
@@ -1498,6 +1526,17 @@
       if (act === "all-once") {
         snapshot();
         (frame().strokes || []).forEach((s) => delete s.seq);
+        return changed();
+      }
+      if (act === "suggest") {
+        const sug = BH.reader.suggestOrder(S.board.frames, S.step);
+        if (!sug) return;
+        snapshot();
+        const rows = orderRows().map((r, n) => ({ ...r, n }));
+        rows.sort((a, b) => (sug[a.s.id] || 1) - (sug[b.s.id] || 1) || a.n - b.n);
+        rows.forEach((r, n) => (r.tied = n > 0 && (sug[r.s.id] || 1) === (sug[rows[n - 1].s.id] || 1)));
+        setOrder(rows);
+        BH.toast(rows.some((r, n) => n > 0 && !r.tied) ? "Ordered the way we run it. Check the reasons, then change anything with ▲ ▼." : "Everything in this step moves at once.");
         return changed();
       }
       const li = el.closest(".order-row");
@@ -1745,7 +1784,7 @@
             <li><b>Players:</b> tap one in the tray, then drag it where it goes.</li>
             <li><b>Lines:</b> drag from where it starts to where it ends for a straight line. Drag the dot in the middle to bend it, or the end dots to move it. Tap a line with Move to edit it later; Delete or Erase removes it.</li>
             <li>Start a pass at the end of a dribble and the ball follows both.</li>
-            <li><b>Order:</b> lines play in the order you draw them. Use <b>Order of actions</b> on the right to move one earlier or later, or check <b>Same time</b> to link it to the one above.</li>
+            <li><b>Order:</b> lines play in the order you draw them. Use <b>Order of actions</b> on the right to move one earlier or later, or check <b>Same time</b> to link it to the one above. <b>Suggest order</b> puts a step in order the way we run it, with the reason under each line.</li>
             <li><b>Next step</b> moves everyone to the end of their line so you can draw the next part.</li>
           </ol>
           ${coachBox}

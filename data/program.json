@@ -566,7 +566,7 @@
       "summary": "A down screen into a handoff (Rub).",
       "keys": [],
       "reads": [],
-      "updated": "2026-11-18",
+      "updated": "2026-12-03",
       "diagram": {
         "court": "half",
         "frames": [
@@ -692,7 +692,8 @@
                     281,
                     246
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "z4",
@@ -706,7 +707,8 @@
                     281,
                     246
                   ]
-                ]
+                ],
+                "seq": 2
               }
             ]
           },
@@ -882,7 +884,7 @@
         "The Thru's down screen is our backside action. Going into a Rub or Twist, no extra backside screen."
       ],
       "reads": [],
-      "updated": "2026-11-18",
+      "updated": "2026-12-03",
       "diagram": {
         "court": "half",
         "frames": [
@@ -952,21 +954,8 @@
                     82.1,
                     196.6
                   ]
-                ]
-              },
-              {
-                "id": "sqr02wga",
-                "t": "screen",
-                "pts": [
-                  [
-                    82.1,
-                    196.6
-                  ],
-                  [
-                    40.9,
-                    113.2
-                  ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "s8mh9vzd",
@@ -984,7 +973,8 @@
                     386.8,
                     267.7
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "spnfnrhs",
@@ -1006,7 +996,23 @@
                     307.8,
                     189.9
                   ]
-                ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "sqr02wga",
+                "t": "screen",
+                "pts": [
+                  [
+                    82.1,
+                    196.6
+                  ],
+                  [
+                    40.9,
+                    113.2
+                  ]
+                ],
+                "seq": 2
               }
             ]
           },
@@ -1143,7 +1149,7 @@
         "The Thru's down screen is our backside action. Going into a Rub or Twist, no extra backside screen."
       ],
       "reads": [],
-      "updated": "2026-11-18",
+      "updated": "2026-12-03",
       "diagram": {
         "court": "half",
         "frames": [
@@ -1205,7 +1211,8 @@
                     421,
                     322
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "slbtz77q",
@@ -1223,7 +1230,8 @@
                     321.2,
                     71.9
                   ]
-                ]
+                ],
+                "seq": 2
               }
             ]
           },
@@ -1289,25 +1297,8 @@
                     353.4,
                     250.7
                   ]
-                ]
-              },
-              {
-                "id": "s650ir3c",
-                "t": "screen",
-                "pts": [
-                  [
-                    353.4,
-                    250.7
-                  ],
-                  [
-                    404.7,
-                    193.6
-                  ],
-                  [
-                    447.2,
-                    110
-                  ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "sn2ebmu1",
@@ -1341,7 +1332,8 @@
                     41.3,
                     243.4
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "s88tb28m",
@@ -1355,7 +1347,27 @@
                     199.6,
                     183.3
                   ]
-                ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "s650ir3c",
+                "t": "screen",
+                "pts": [
+                  [
+                    353.4,
+                    250.7
+                  ],
+                  [
+                    404.7,
+                    193.6
+                  ],
+                  [
+                    447.2,
+                    110
+                  ]
+                ],
+                "seq": 2
               }
             ]
           },
@@ -1527,7 +1539,7 @@
         "Breakdown: if nothing is there, everyone fills the nearest 4-Out spot (slots, corners, a big on the block) and we fall back to our actions."
       ],
       "reads": [],
-      "updated": "2026-11-18",
+      "updated": "2026-12-03",
       "diagram": {
         "court": "half",
         "frames": [
@@ -1665,7 +1677,8 @@
                     319.8,
                     187
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "s4725nbk",
@@ -1683,7 +1696,8 @@
                     32.3,
                     33.7
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "slsaop26",
@@ -1709,7 +1723,8 @@
                     459.3,
                     60.3
                   ]
-                ]
+                ],
+                "seq": 2
               }
             ]
           },
@@ -1775,7 +1790,8 @@
                     89.8,
                     135.9
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "s8lzqlbk",
@@ -1793,7 +1809,8 @@
                     281.5,
                     245.6
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "sjcagbxz",
@@ -1807,7 +1824,8 @@
                     229.3,
                     194.5
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "s7wog4xd",
@@ -1821,7 +1839,8 @@
                     281.5,
                     245.6
                   ]
-                ]
+                ],
+                "seq": 2
               }
             ]
           },
@@ -2417,16 +2436,16 @@
                 "t": "cut",
                 "pts": [
                   [
-                    470,
-                    32
+                    470.0,
+                    32.0
                   ],
                   [
-                    468,
-                    150
+                    520.5,
+                    163.9
                   ],
                   [
-                    325,
-                    272
+                    461.0,
+                    308.0
                   ]
                 ]
               },
@@ -2435,16 +2454,16 @@
                 "t": "cut",
                 "pts": [
                   [
-                    228,
-                    85
+                    228.0,
+                    85.0
                   ],
                   [
-                    380,
-                    55
+                    380.0,
+                    55.0
                   ],
                   [
-                    470,
-                    42
+                    470.0,
+                    42.0
                   ]
                 ]
               },
@@ -2453,16 +2472,16 @@
                 "t": "dribble",
                 "pts": [
                   [
-                    110,
-                    275
+                    110.0,
+                    275.0
                   ],
                   [
-                    140,
-                    280
+                    92.8,
+                    296.5
                   ],
                   [
-                    175,
-                    272
+                    72.0,
+                    308.0
                   ]
                 ]
               },
@@ -2471,16 +2490,982 @@
                 "t": "cut",
                 "pts": [
                   [
+                    310.0,
+                    190.0
+                  ],
+                  [
+                    246.3,
+                    130.0
+                  ],
+                  [
+                    187.0,
+                    76.0
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 72,
+                "y": 308
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 85,
+                "y": 296,
+                "h": "o4"
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 461,
+                "y": 308
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 30,
+                "y": 42
+              },
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 470,
+                "y": 42
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 187,
+                "y": 76
+              }
+            ],
+            "strokes": [
+              {
+                "id": "s2j9ec0z",
+                "t": "pass",
+                "pts": [
+                  [
+                    72,
+                    308
+                  ],
+                  [
+                    459.8,
+                    309.3
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "s427e334",
+                "t": "pass",
+                "pts": [
+                  [
+                    461,
+                    308
+                  ],
+                  [
+                    470,
+                    42
+                  ]
+                ],
+                "seq": 2
+              },
+              {
+                "id": "s89dycw6",
+                "t": "screen",
+                "pts": [
+                  [
+                    187,
+                    76
+                  ],
+                  [
+                    250.5,
+                    166.1
+                  ],
+                  [
+                    245.6,
+                    217.5
+                  ]
+                ],
+                "seq": 2
+              },
+              {
+                "id": "slpy1po3",
+                "t": "cut",
+                "pts": [
+                  [
+                    72,
+                    308
+                  ],
+                  [
+                    272.5,
+                    238.3
+                  ],
+                  [
+                    315.3,
+                    84.1
+                  ]
+                ],
+                "seq": 2
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 315,
+                "y": 84
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 483,
+                "y": 30,
+                "h": "o1"
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 461,
+                "y": 308
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 30,
+                "y": 42
+              },
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 470,
+                "y": 42
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 246,
+                "y": 217
+              }
+            ],
+            "strokes": [
+              {
+                "id": "s8kx4k9s",
+                "t": "screen",
+                "pts": [
+                  [
+                    246,
+                    217
+                  ],
+                  [
+                    283.5,
+                    232.2
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "s8shze50",
+                "t": "cut",
+                "pts": [
+                  [
+                    461,
+                    308
+                  ],
+                  [
+                    261.5,
+                    255.4
+                  ],
+                  [
+                    186.8,
+                    80.4
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "s1kj5ioj",
+                "t": "dribble",
+                "pts": [
+                  [
+                    470,
+                    42
+                  ],
+                  [
+                    469.6,
+                    133
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "sttlbaa9",
+                "t": "pass",
+                "pts": [
+                  [
+                    469.6,
+                    133
+                  ],
+                  [
+                    283.5,
+                    232.2
+                  ]
+                ],
+                "seq": 2
+              },
+              {
+                "id": "s8y9rpki",
+                "t": "cut",
+                "pts": [
+                  [
+                    186.8,
+                    80.4
+                  ],
+                  [
+                    43.6,
+                    29
+                  ]
+                ],
+                "seq": 2
+              },
+              {
+                "id": "sx92jfwp",
+                "t": "cut",
+                "pts": [
+                  [
+                    30,
+                    42
+                  ],
+                  [
+                    49.7,
+                    218.7
+                  ]
+                ],
+                "seq": 2
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 315,
+                "y": 84
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 297,
+                "y": 220,
+                "h": "o5"
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 44,
+                "y": 29
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 50,
+                "y": 219
+              },
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 470,
+                "y": 133
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 284,
+                "y": 232
+              }
+            ],
+            "strokes": [
+              {
+                "id": "syvsg5n6",
+                "t": "cut",
+                "pts": [
+                  [
+                    315,
+                    84
+                  ],
+                  [
+                    468.4,
+                    33.9
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "s4ned9mn",
+                "t": "pass",
+                "pts": [
+                  [
+                    284,
+                    232
+                  ],
+                  [
+                    50,
+                    219
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "sra01uki",
+                "t": "pass",
+                "pts": [
+                  [
+                    50,
+                    219
+                  ],
+                  [
+                    44,
+                    29
+                  ]
+                ],
+                "seq": 2
+              },
+              {
+                "id": "szs7gsrf",
+                "t": "cut",
+                "pts": [
+                  [
+                    470,
+                    133
+                  ],
+                  [
+                    256.6,
+                    250.5
+                  ],
+                  [
+                    175.8,
+                    75.5
+                  ]
+                ],
+                "seq": 2
+              },
+              {
+                "id": "saidtlst",
+                "t": "cut",
+                "pts": [
+                  [
+                    50,
+                    219
+                  ],
+                  [
+                    275,
+                    240.7
+                  ],
+                  [
+                    304.3,
+                    82.8
+                  ]
+                ],
+                "seq": 3
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 468,
+                "y": 34
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 57,
+                "y": 17,
+                "h": "o2"
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 44,
+                "y": 29
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 304,
+                "y": 83
+              },
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 176,
+                "y": 76
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 284,
+                "y": 232
+              }
+            ],
+            "strokes": [
+              {
+                "id": "sx8402pg",
+                "t": "dribble",
+                "pts": [
+                  [
+                    44,
+                    29
+                  ],
+                  [
+                    41.1,
+                    135.5
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "sihvy9zx",
+                "t": "cut",
+                "pts": [
+                  [
+                    176,
+                    76
+                  ],
+                  [
+                    47.3,
+                    31.4
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "sblky26e",
+                "t": "cut",
+                "pts": [
+                  [
+                    284,
+                    232
+                  ],
+                  [
+                    194.2,
+                    240.7
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "szmf082j",
+                "t": "pass",
+                "pts": [
+                  [
+                    41.1,
+                    135.5
+                  ],
+                  [
+                    194.2,
+                    240.7
+                  ]
+                ],
+                "seq": 2
+              },
+              {
+                "id": "swfm4k62",
+                "t": "cut",
+                "pts": [
+                  [
+                    468,
+                    34
+                  ],
+                  [
+                    440.2,
+                    210.1
+                  ]
+                ],
+                "seq": 2
+              },
+              {
+                "id": "spn1r0rl",
+                "t": "pass",
+                "pts": [
+                  [
+                    194.2,
+                    240.7
+                  ],
+                  [
+                    440.2,
+                    210.1
+                  ]
+                ],
+                "seq": 3
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 440,
+                "y": 210
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 453,
+                "y": 198,
+                "h": "o4"
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 41,
+                "y": 136
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 304,
+                "y": 83
+              },
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 47,
+                "y": 31
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 194,
+                "y": 241
+              }
+            ],
+            "strokes": [
+              {
+                "id": "sgvgvqyy",
+                "t": "cut",
+                "pts": [
+                  [
+                    304,
+                    83
+                  ],
+                  [
+                    476.9,
+                    25.3
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "soqubgmz",
+                "t": "pass",
+                "pts": [
+                  [
+                    440,
+                    210
+                  ],
+                  [
+                    476.9,
+                    25.3
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "sv2hz04x",
+                "t": "screen",
+                "pts": [
+                  [
+                    194,
+                    241
+                  ],
+                  [
+                    240.7,
+                    197.9
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "s9akkfd5",
+                "t": "cut",
+                "pts": [
+                  [
+                    41,
+                    136
+                  ],
+                  [
+                    156.2,
+                    217.5
+                  ]
+                ],
+                "seq": 2
+              },
+              {
+                "id": "soh9yexx",
+                "t": "cut",
+                "pts": [
+                  [
+                    156.2,
+                    217.5
+                  ],
+                  [
+                    306.8,
+                    76.7
+                  ]
+                ],
+                "seq": 3
+              },
+              {
+                "id": "sqpnmnqc",
+                "t": "cut",
+                "pts": [
+                  [
+                    440,
+                    210
+                  ],
+                  [
+                    233.3,
+                    219.9
+                  ],
+                  [
+                    172.1,
+                    71.8
+                  ]
+                ],
+                "seq": 4
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 172,
+                "y": 72
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 490,
+                "y": 13,
+                "h": "o3"
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 307,
+                "y": 77
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 477,
+                "y": 25
+              },
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 47,
+                "y": 31
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 241,
+                "y": 198
+              }
+            ],
+            "strokes": [
+              {
+                "id": "sdm13pp6",
+                "t": "cut",
+                "pts": [
+                  [
+                    241,
+                    198
+                  ],
+                  [
+                    312.9,
+                    212.6
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "spawgr5q",
+                "t": "cut",
+                "pts": [
+                  [
+                    47,
+                    31
+                  ],
+                  [
+                    58.3,
+                    228.5
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "sd2kpb9z",
+                "t": "cut",
+                "pts": [
+                  [
+                    172,
+                    72
+                  ],
+                  [
+                    43.6,
+                    25.3
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "s2ky7iqs",
+                "t": "dribble",
+                "pts": [
+                  [
+                    477,
+                    25
+                  ],
+                  [
+                    462.2,
+                    156.3
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "scma91rf",
+                "t": "pass",
+                "pts": [
+                  [
+                    462.2,
+                    156.3
+                  ],
+                  [
+                    312.9,
+                    212.6
+                  ]
+                ],
+                "seq": 2
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 44,
+                "y": 25
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 326,
+                "y": 201,
+                "h": "o5"
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 307,
+                "y": 77
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 462,
+                "y": 156
+              },
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 58,
+                "y": 229
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 313,
+                "y": 213
+              }
+            ],
+            "strokes": []
+          }
+        ]
+      },
+      "kind": "set",
+      "name": "Power Chin Swing",
+      "call": "“Power Chin Swing”",
+      "summary": "From Power, 1 enters to a Power big and runs off a chin screen from the other big, looking for a quick bucket. If it's not there, the passer swings it to the popping screener and we run Chin.",
+      "keys": [
+        "Step 1: 1 enters the ball to one of the Power bigs at the elbow.",
+        "Step 2: The other big sets a chin screen (a back screen at the top of the key or on/near the nail). 1 runs off the OUTSIDE of it to the rim looking for a quick bucket.",
+        "Step 3: The screener holds until 1 uses the screen, then pops to the wing/slot.",
+        "Swing: 1 isn't open → the passer swings it to the popping screener. The passer becomes the Rabbit.",
+        "Then Chin: everyone fills Chin's spots (the popper with the ball at the slot, the passer, now the Rabbit, on the block) and we run the Chin set. The Rabbit sets the chin screens.",
+        "After Chin: if nothing is there, we flow right into our actions."
+      ],
+      "reads": [
+        "1 open off the chin → hit him for the quick bucket",
+        "1 covered → swing to the popper and run Chin"
+      ],
+      "updated": "2026-12-03"
+    },
+    {
+      "id": "power-chin-keep",
+      "kind": "set",
+      "name": "Power Chin Keep",
+      "call": "“Power Chin Keep”",
+      "summary": "From Power, 1 enters to a Power big and runs off a chin screen from the other big, looking for a quick bucket. If it's not there, the passer keeps it and goes right into a Twist with the ball-side Lock. The popper becomes the Rabbit.",
+      "keys": [
+        "Step 1: 1 enters the ball to one of the Power bigs at the elbow.",
+        "Step 2: The other big sets a chin screen (a back screen at the top of the key or on/near the nail). 1 runs off the OUTSIDE of it to the rim looking for a quick bucket.",
+        "Step 3: The screener holds until 1 uses the screen, then pops to the wing/slot.",
+        "Keep: 1 isn't open → the passer keeps it and runs a Twist: he passes to the Lock in the near corner and rides the lane line down to the corner. The Lock dribbles up to the slot with it.",
+        "The passer ran the Twist, so he's the Dragon. The popper is the Rabbit for Twirl or Get.",
+        "After the Twist: we flow right into our actions."
+      ],
+      "reads": [
+        "1 open off the chin → hit him for the quick bucket",
+        "1 covered → keep it and Twist to the Lock; the popper is the Rabbit"
+      ],
+      "diagram": {
+        "frames": [
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 250,
+                "y": 285
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 470,
+                "y": 32
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 30,
+                "y": 32
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 190,
+                "y": 190
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 310,
+                "y": 190
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 263,
+                "y": 273
+              }
+            ],
+            "strokes": [
+              {
+                "id": "pc1",
+                "t": "pass",
+                "pts": [
+                  [
+                    263,
+                    273
+                  ],
+                  [
                     310,
+                    190
+                  ]
+                ]
+              },
+              {
+                "id": "pc2",
+                "t": "screen",
+                "pts": [
+                  [
+                    190,
                     190
                   ],
                   [
-                    240,
-                    130
+                    205,
+                    225
                   ],
                   [
-                    175,
-                    76
+                    226,
+                    248
                   ]
                 ]
               }
@@ -2492,8 +3477,253 @@
                 "id": "o1",
                 "t": "o",
                 "n": "1",
+                "x": 250,
+                "y": 285
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
                 "x": 470,
-                "y": 42
+                "y": 32
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 30,
+                "y": 32
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 226,
+                "y": 248
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 310,
+                "y": 190
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 323,
+                "y": 178
+              }
+            ],
+            "strokes": [
+              {
+                "id": "pc3",
+                "t": "cut",
+                "pts": [
+                  [
+                    250,
+                    285
+                  ],
+                  [
+                    212,
+                    280
+                  ],
+                  [
+                    196,
+                    245
+                  ],
+                  [
+                    205,
+                    160
+                  ],
+                  [
+                    228,
+                    85
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 228,
+                "y": 85
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 470,
+                "y": 32
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 30,
+                "y": 32
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 226,
+                "y": 248
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 310,
+                "y": 190
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 323,
+                "y": 178
+              }
+            ],
+            "strokes": [
+              {
+                "id": "pc4",
+                "t": "cut",
+                "pts": [
+                  [
+                    226,
+                    248
+                  ],
+                  [
+                    170,
+                    268
+                  ],
+                  [
+                    110,
+                    275
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 228,
+                "y": 85
+              },
+              {
+                "id": "o2",
+                "t": "o",
+                "n": "2",
+                "x": 470,
+                "y": 32
+              },
+              {
+                "id": "o3",
+                "t": "o",
+                "n": "3",
+                "x": 30,
+                "y": 32
+              },
+              {
+                "id": "o4",
+                "t": "o",
+                "n": "4",
+                "x": 110,
+                "y": 275
+              },
+              {
+                "id": "o5",
+                "t": "o",
+                "n": "5",
+                "x": 310,
+                "y": 190
+              },
+              {
+                "id": "ball",
+                "t": "ball",
+                "n": "",
+                "x": 323,
+                "y": 178
+              }
+            ],
+            "strokes": [
+              {
+                "id": "pk1",
+                "t": "pass",
+                "pts": [
+                  [
+                    310,
+                    190
+                  ],
+                  [
+                    470,
+                    32
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "pk3",
+                "t": "dribble",
+                "pts": [
+                  [
+                    470,
+                    32
+                  ],
+                  [
+                    455,
+                    170
+                  ],
+                  [
+                    325,
+                    272
+                  ]
+                ],
+                "seq": 2
+              },
+              {
+                "id": "pk4",
+                "t": "cut",
+                "pts": [
+                  [
+                    310,
+                    190
+                  ],
+                  [
+                    318,
+                    110
+                  ],
+                  [
+                    380,
+                    60
+                  ],
+                  [
+                    466,
+                    42
+                  ]
+                ],
+                "seq": 2
+              }
+            ]
+          },
+          {
+            "tokens": [
+              {
+                "id": "o1",
+                "t": "o",
+                "n": "1",
+                "x": 228,
+                "y": 85
               },
               {
                 "id": "o2",
@@ -2513,45 +3743,31 @@
                 "id": "o4",
                 "t": "o",
                 "n": "4",
-                "x": 175,
-                "y": 272
+                "x": 110,
+                "y": 275
               },
               {
                 "id": "o5",
                 "t": "o",
                 "n": "5",
-                "x": 175,
-                "y": 76
+                "x": 466,
+                "y": 42
               },
               {
                 "id": "ball",
                 "t": "ball",
                 "n": "",
-                "x": 188,
-                "y": 260
+                "x": 338,
+                "y": 260,
+                "h": "o2"
               }
             ],
             "strokes": []
           }
-        ]
+        ],
+        "court": "half"
       },
-      "kind": "set",
-      "name": "Power Chin",
-      "call": "“Power Chin”",
-      "summary": "From Power, 1 enters to a Power big and runs off a chin screen from the other big, looking for a quick bucket. If it's not there, the passer swings to the popping screener or goes right into a Rub or Twist.",
-      "keys": [
-        "Step 1: 1 enters the ball to one of the Power bigs at the elbow.",
-        "Step 2: The other big sets a chin screen (a back screen at the top of the key or on/near the nail). 1 runs off the OUTSIDE of it to the rim looking for a quick bucket.",
-        "Step 3: The screener holds until 1 uses the screen, then pops to the wing/slot.",
-        "Option A: 1 isn't open → the passer swings it to the popping screener and we flow into actions. The passer becomes the Rabbit.",
-        "Option B: the passer goes into a Rub or Twist toward the ball. The popper becomes the Rabbit.",
-        "Breakdown: if nothing is there, everyone fills the nearest 4-Out spot (slots, corners, a big on the block) and we fall back to our actions."
-      ],
-      "reads": [
-        "1 open off the chin → hit him for the quick bucket",
-        "1 covered → swing to the popper, or Rub/Twist, and fall back to actions"
-      ],
-      "updated": "2026-11-30"
+      "updated": "2026-12-03"
     },
     {
       "id": "power-double",
@@ -3201,7 +4417,8 @@
                     240,
                     332
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "pg6",
@@ -3215,7 +4432,8 @@
                     240,
                     332
                   ]
-                ]
+                ],
+                "seq": 2
               }
             ]
           },
@@ -3488,7 +4706,7 @@
         "Help on 1 → roller or popper",
         "Nothing there → fall back to actions"
       ],
-      "updated": "2026-11-30"
+      "updated": "2026-12-03"
     },
     {
       "id": "flash-twist-chin",
@@ -3623,7 +4841,8 @@
                     55,
                     185
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "ft3",
@@ -3637,7 +4856,8 @@
                     55,
                     185
                   ]
-                ]
+                ],
+                "seq": 2
               }
             ]
           },
@@ -4080,7 +5300,7 @@
         "Either cutter open → hit him for the quick bucket",
         "Nothing there → Lock and Rabbit run Twirl or Get"
       ],
-      "updated": "2026-11-30"
+      "updated": "2026-12-03"
     },
     {
       "id": "chin",
@@ -4093,7 +5313,7 @@
         "move with purpose"
       ],
       "reads": [],
-      "updated": "2026-12-02",
+      "updated": "2026-12-03",
       "diagram": {
         "court": "half",
         "frames": [
@@ -4156,7 +5376,8 @@
                     459.8,
                     309.3
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "shapjxpf",
@@ -4170,7 +5391,8 @@
                     470,
                     42
                   ]
-                ]
+                ],
+                "seq": 2
               },
               {
                 "id": "ssf84oq6",
@@ -4188,7 +5410,8 @@
                     245.6,
                     217.5
                   ]
-                ]
+                ],
+                "seq": 2
               },
               {
                 "id": "ssi9wsf0",
@@ -4206,7 +5429,8 @@
                     315.3,
                     84.1
                   ]
-                ]
+                ],
+                "seq": 2
               }
             ]
           },
@@ -4269,7 +5493,8 @@
                     283.5,
                     232.2
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "smnj369o",
@@ -4287,7 +5512,8 @@
                     186.8,
                     80.4
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "s3j3nr2n",
@@ -4301,7 +5527,8 @@
                     469.6,
                     133
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "s1q63g2d",
@@ -4315,21 +5542,8 @@
                     283.5,
                     232.2
                   ]
-                ]
-              },
-              {
-                "id": "s04ia7sw",
-                "t": "cut",
-                "pts": [
-                  [
-                    30,
-                    42
-                  ],
-                  [
-                    49.7,
-                    218.7
-                  ]
-                ]
+                ],
+                "seq": 2
               },
               {
                 "id": "s3jvahih",
@@ -4343,7 +5557,23 @@
                     43.6,
                     29
                   ]
-                ]
+                ],
+                "seq": 2
+              },
+              {
+                "id": "s04ia7sw",
+                "t": "cut",
+                "pts": [
+                  [
+                    30,
+                    42
+                  ],
+                  [
+                    49.7,
+                    218.7
+                  ]
+                ],
+                "seq": 2
               }
             ]
           },
@@ -4406,7 +5636,8 @@
                     468.4,
                     33.9
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "spibnjee",
@@ -4420,7 +5651,8 @@
                     50,
                     219
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "sw99gpw7",
@@ -4434,7 +5666,8 @@
                     44,
                     29
                   ]
-                ]
+                ],
+                "seq": 2
               },
               {
                 "id": "s6xb607y",
@@ -4452,7 +5685,8 @@
                     175.8,
                     75.5
                   ]
-                ]
+                ],
+                "seq": 2
               },
               {
                 "id": "sy0mj8ue",
@@ -4470,7 +5704,8 @@
                     304.3,
                     82.8
                   ]
-                ]
+                ],
+                "seq": 3
               }
             ]
           },
@@ -4533,35 +5768,8 @@
                     41.1,
                     135.5
                   ]
-                ]
-              },
-              {
-                "id": "scoc82ci",
-                "t": "cut",
-                "pts": [
-                  [
-                    284,
-                    232
-                  ],
-                  [
-                    194.2,
-                    240.7
-                  ]
-                ]
-              },
-              {
-                "id": "sak8akzb",
-                "t": "pass",
-                "pts": [
-                  [
-                    41.1,
-                    135.5
-                  ],
-                  [
-                    194.2,
-                    240.7
-                  ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "st16nbkv",
@@ -4575,7 +5783,38 @@
                     47.3,
                     31.4
                   ]
-                ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "scoc82ci",
+                "t": "cut",
+                "pts": [
+                  [
+                    284,
+                    232
+                  ],
+                  [
+                    194.2,
+                    240.7
+                  ]
+                ],
+                "seq": 1
+              },
+              {
+                "id": "sak8akzb",
+                "t": "pass",
+                "pts": [
+                  [
+                    41.1,
+                    135.5
+                  ],
+                  [
+                    194.2,
+                    240.7
+                  ]
+                ],
+                "seq": 2
               },
               {
                 "id": "s71e88ra",
@@ -4589,7 +5828,8 @@
                     440.2,
                     210.1
                   ]
-                ]
+                ],
+                "seq": 2
               },
               {
                 "id": "s56pevo1",
@@ -4603,7 +5843,8 @@
                     440.2,
                     210.1
                   ]
-                ]
+                ],
+                "seq": 3
               }
             ]
           },
@@ -4666,7 +5907,8 @@
                     476.9,
                     25.3
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "svxlilsk",
@@ -4680,7 +5922,8 @@
                     476.9,
                     25.3
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "sov6z368",
@@ -4694,7 +5937,8 @@
                     240.7,
                     197.9
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "srol4ywq",
@@ -4708,7 +5952,8 @@
                     156.2,
                     217.5
                   ]
-                ]
+                ],
+                "seq": 2
               },
               {
                 "id": "svgzp45o",
@@ -4722,7 +5967,8 @@
                     306.8,
                     76.7
                   ]
-                ]
+                ],
+                "seq": 3
               },
               {
                 "id": "s7f2y2e1",
@@ -4740,7 +5986,8 @@
                     172.1,
                     71.8
                   ]
-                ]
+                ],
+                "seq": 4
               }
             ]
           },
@@ -4803,7 +6050,8 @@
                     312.9,
                     212.6
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "si5ff033",
@@ -4817,7 +6065,8 @@
                     58.3,
                     228.5
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "sll877wa",
@@ -4831,7 +6080,8 @@
                     43.6,
                     25.3
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "sg9pnubm",
@@ -4845,7 +6095,8 @@
                     462.2,
                     156.3
                   ]
-                ]
+                ],
+                "seq": 1
               },
               {
                 "id": "s7wi7zxl",
@@ -4859,7 +6110,8 @@
                     312.9,
                     212.6
                   ]
-                ]
+                ],
+                "seq": 2
               }
             ]
           },
@@ -6652,7 +7904,7 @@
                     271.7
                   ]
                 ],
-                "seq": 3
+                "seq": 2
               },
               {
                 "id": "sxv9z6cj",
@@ -6671,7 +7923,7 @@
                     78.8
                   ]
                 ],
-                "seq": 4
+                "seq": 2
               },
               {
                 "id": "sb3xas68",
@@ -6690,7 +7942,7 @@
                     72.8
                   ]
                 ],
-                "seq": 5
+                "seq": 3
               },
               {
                 "id": "sql09qzk",
@@ -6705,7 +7957,7 @@
                     278.9
                   ]
                 ],
-                "seq": 6
+                "seq": 3
               }
             ]
           },

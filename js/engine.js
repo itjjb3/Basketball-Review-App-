@@ -63,7 +63,7 @@
     }
   }
   /* Who is the Rabbit for the action being run. Usually the 4, but a drawn play can hand
-     the job to someone else (Power Chin: the passer becomes the Rabbit), so the call passes
+     the job to someone else (Power Chin Swing: the passer becomes the Rabbit), so the call passes
      it in (ctx.rabbit, set while a rule runs). */
   let RAB_ID = null;
   const rabbit = (f, exceptId) => {

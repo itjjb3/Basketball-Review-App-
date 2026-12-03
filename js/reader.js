@@ -279,5 +279,258 @@
     return per.map((_, k) => per.slice(k).reduce((a, b) => a + b, 0));
   }
 
-  BH.reader = { read, readStep, words, chips, isMain, cover };
+
+  /* ---- Order of actions: why things move when they do ----
+     Learned from the coach's Chin. The rules:
+     1. The screen and the man coming off it go together. If he has to get there first, the
+        screen is set first. Two men off one screen go one at a time (the passer last).
+     2. Pass and cut: the passer cuts right after his pass.
+     3. Get there before the catch: a screener's pop or slide, a lift (corner up to the wing)
+        and a dribble up with the ball all come before the pass to him. A fill down to the
+        corner runs with the pass (they get there together).
+     4. When the ball moves, we move: fills and clears go with the ball's first move after
+        the screen action. A cut through to the basket goes after the ball is passed.
+     5. The easy basket first: we look for the layup or the advantage before the next read,
+        so the screener holds until the cutter uses it, then pops, rolls or clears. */
+  function orderModel(frames, i) {
+    const f = frames[i];
+    if (!f) return null;
+    const moves = (f.strokes || []).filter(D().isMove);
+    if (!moves.length) return null;
+    const toks = (f.tokens || []).filter((t) => t.t === "o");
+    const paths = D().assignPaths(f);
+    const P = (t) => [t.x, t.y];
+    const idx = new Map(moves.map((s, k) => [s.id, k]));
+    const part = {}; // stroke id -> { pid, k (place in his chain), poly, t }
+    toks.forEach((t) => {
+      const poly = paths[t.id];
+      if (!poly || !poly.parts) return;
+      poly.parts.forEach((x, k) => {
+        if (idx.has(x.sid)) part[x.sid] = { pid: t.id, k, poly: poly.slice(x.from, x.to + 1), t: x.t };
+      });
+    });
+    const chainOf = (pid) =>
+      Object.keys(part)
+        .filter((sid) => part[sid].pid === pid)
+        .sort((a, b) => part[a].k - part[b].k);
+    const role = {}; // stroke id -> { r: role, ...}
+    const gt = []; // [a, b]: a after b
+    const eq = []; // [a, b]: same time
+    const lead = []; // [a, pass]: a goes the beat before the pass
+    // Each player's own lines go one after another.
+    toks.forEach((t) => {
+      const c = chainOf(t.id);
+      for (let k = 1; k < c.length; k++) gt.push([c[k], c[k - 1]]);
+    });
+    // The ball: who passes to whom.
+    const b0 = (f.tokens || []).find((t) => t.t === "ball");
+    const holder0 = b0 ? toks.find((t) => t.id === b0.h) || toks.reduce((m, t) => (!m || dist(P(t), [b0.x, b0.y]) < dist(P(m), [b0.x, b0.y]) ? t : m), null) : null;
+    const catcher = (pt, except) => {
+      let best = null,
+        bd = 40;
+      toks.forEach((t) => {
+        if (except && t.id === except) return;
+        const dd = paths[t.id] ? polyDist(paths[t.id], pt) : dist(P(t), pt);
+        if (dd < bd) (bd = dd), (best = t);
+      });
+      return best;
+    };
+    const chain = D().ballChain(f, paths);
+    const passes = [];
+    const ballMoves = [];
+    let holder = holder0 && holder0.id;
+    let lastFly = null;
+    (chain ? chain.phases : []).forEach((ph) => {
+      if (ph.kind === "carry") {
+        if (ph.pid) holder = ph.pid;
+        (ph.sids || []).forEach((sid) => idx.has(sid) && ballMoves.push(sid));
+        return;
+      }
+      const s = moves.find((z) => z.id === ph.sid);
+      if (!s) return;
+      const a = s.pts[0],
+        b = s.pts[s.pts.length - 1];
+      const to = s.t === "shot" ? null : catcher(b, holder);
+      passes.push({ sid: s.id, from: holder, to: to && to.id, a, b, t: s.t });
+      ballMoves.push(s.id);
+      role[s.id] = { r: s.t === "shot" ? "shot" : "pass", from: holder, to: to && to.id };
+      if (lastFly) gt.push([s.id, lastFly]);
+      lastFly = s.id;
+      holder = to ? to.id : holder;
+    });
+    passes.forEach((p) => {
+      chainOf(p.from).forEach((sid) => {
+        const x = part[sid];
+        const st = x.poly[0],
+          en = x.poly[x.poly.length - 1];
+        if (dist(en, p.a) < 20 && x.t === "dribble") {
+          gt.push([p.sid, sid]);
+          role[sid] = role[sid] || { r: "lift-ball", pass: p.sid };
+        } else if (dist(en, p.a) < 20) gt.push([p.sid, sid]);
+        else if (dist(st, p.a) < 20) {
+          gt.push([sid, p.sid]);
+          if (x.t === "cut") role[sid] = role[sid] || { r: "pass-cut", pass: p.sid };
+        }
+      });
+      if (!p.to) return;
+      chainOf(p.to).forEach((sid) => {
+        const x = part[sid];
+        const st = x.poly[0],
+          en = x.poly[x.poly.length - 1];
+        if (dist(en, p.b) < 30) {
+          if (x.t === "cut" && en[1] < st[1] - 30) {
+            eq.push([sid, p.sid]);
+            role[sid] = { r: "fill-with-pass", pass: p.sid };
+          } else {
+            gt.push([p.sid, sid]);
+            lead.push([sid, p.sid]);
+            role[sid] = { r: x.t === "screen" ? "screener-catch" : "before-catch", pass: p.sid };
+          }
+        } else if (dist(st, p.b) < 20) gt.push([sid, p.sid]);
+      });
+    });
+    // Screens and the men coming off them.
+    const screenAction = [];
+    const passers = new Set(passes.map((p) => p.from));
+    moves
+      .filter((s) => s.t === "screen" && part[s.id])
+      .forEach((s) => {
+        const E = s.pts[s.pts.length - 1];
+        const owner = part[s.id].pid;
+        // His run to his own screen is part of the screen, not a fill.
+        chainOf(owner)
+          .filter((g) => part[g].k < part[s.id].k)
+          .forEach((g) => (role[g] = role[g] || { r: "to-own-screen", screen: s.id }));
+        const double = moves.some((z) => z !== s && z.t === "screen" && dist(z.pts[z.pts.length - 1], E) < 75);
+        const users = Object.keys(part)
+          .filter((sid) => {
+            const x = part[sid];
+            if (x.pid === owner || (x.t !== "cut" && x.t !== "dribble")) return false;
+            if (moves.some((z) => z.t === "screen" && part[z.id] && part[z.id].pid === x.pid && dist(z.pts[z.pts.length - 1], x.poly[0]) < 12)) return false; // a screener rolling or popping
+            return polyDist(x.poly, E) < (x.t === "dribble" || double ? 62 : 52);
+          })
+          .sort((a, b) => (passers.has(part[a].pid) ? 1 : 0) - (passers.has(part[b].pid) ? 1 : 0) || idx.get(a) - idx.get(b));
+        const seen = new Set();
+        const firsts = users.filter((sid) => (seen.has(part[sid].pid) ? false : seen.add(part[sid].pid)));
+        role[s.id] = { r: "screen", users: firsts.map((sid) => part[sid].pid) };
+        // Only a screen someone uses this step holds up the fills.
+        if (firsts.length) screenAction.push(s.id);
+        // The easy basket first: the screener holds until the cutter uses it, then pops, rolls or clears.
+        if (firsts[0])
+          chainOf(owner)
+            .filter((g) => part[g].k > part[s.id].k)
+            .forEach((g) => {
+              gt.push([g, firsts[0]]);
+              role[g] = role[g] || { r: "screener-after", user: part[firsts[0]].pid, screen: s.id };
+            });
+        firsts.forEach((sid, n) => {
+          const c = chainOf(part[sid].pid);
+          const pos = c.indexOf(sid);
+          role[sid] = { r: n ? "second-user" : "user", screen: s.id };
+          screenAction.push(sid);
+          // A screener who runs a long way to his spot sets it before the cutter goes.
+          const trip = s.pts.reduce((L, q, k) => (k ? L + dist(q, s.pts[k - 1]) : 0), 0);
+          if (n) gt.push([sid, firsts[n - 1]]);
+          else if (pos === 0 && trip > 200) {
+            gt.push([sid, s.id]);
+            role[s.id].far = true;
+          } else if (pos === 0) eq.push([s.id, sid]);
+          else {
+            gt.push([c[0], s.id]);
+            c.slice(0, pos).forEach((g) => {
+              role[g] = role[g] || { r: "to-screen", screen: s.id };
+              screenAction.push(g);
+            });
+          }
+        });
+      });
+    // Everything else: fills and clears, cuts to the basket.
+    const fills = [];
+    const cutsIn = [];
+    Object.keys(part).forEach((sid) => {
+      if (role[sid]) return;
+      const x = part[sid];
+      if (x.t === "dribble") return (role[sid] = { r: "dribble" });
+      if (x.t !== "cut") return (role[sid] = { r: "move" });
+      const en = x.poly[x.poly.length - 1];
+      if (dist(en, RIM) < 115 && x.poly.some((q) => Math.abs(q[0] - 250) < 70)) {
+        role[sid] = { r: "basket-cut" };
+        cutsIn.push(sid);
+      } else {
+        role[sid] = { r: "fill" };
+        fills.push(sid);
+      }
+    });
+    return { moves, part, role, gt, eq, lead, passes, ballMoves, screenAction, fills, cutsIn, idx };
+  }
+
+  /* A suggested order for step i: { strokeId: seq } (1 = first), from the rules above. */
+  function suggestOrder(frames, i) {
+    const m = orderModel(frames, i);
+    if (!m) return null;
+    const v = {};
+    m.moves.forEach((s) => (v[s.id] = 1));
+    const firstPass = m.passes[0] ? m.passes[0].sid : null;
+    for (let it = 0; it < 80; it++) {
+      let changed = false;
+      const up = (id, val) => {
+        if (v[id] != null && val > v[id]) (v[id] = val), (changed = true);
+      };
+      m.gt.forEach(([a, b]) => up(a, v[b] + 1));
+      m.eq.forEach(([a, b]) => {
+        const mx = Math.max(v[a], v[b]);
+        up(a, mx);
+        up(b, mx);
+      });
+      m.lead.forEach(([a, p]) => up(a, v[p] - 1));
+      const A = m.screenAction.reduce((mx, id) => Math.max(mx, v[id] || 0), 0);
+      const after = m.ballMoves.map((id) => v[id]).filter((x) => x > A);
+      // With the ball's next move after the screen action. If the ball already moved, with the
+      // last of the screen action; if the ball doesn't move at all, once the screen action is done.
+      const fillAt = after.length ? Math.min(...after) : m.ballMoves.length ? A || 1 : A + 1;
+      m.fills.forEach((id) => up(id, fillAt));
+      if (firstPass) m.cutsIn.forEach((id) => up(id, v[firstPass] + 1));
+      if (!changed) break;
+    }
+    const uniq = [...new Set(Object.values(v))].sort((a, b) => a - b);
+    const out = {};
+    Object.keys(v).forEach((id) => (out[id] = uniq.indexOf(v[id]) + 1));
+    return out;
+  }
+
+  /* Why each line of step i moves when it does: { strokeId: "after his pass (pass and cut)" }. */
+  function orderWhy(frames, i) {
+    const m = orderModel(frames, i);
+    if (!m) return {};
+    const toks = (frames[i].tokens || []).filter((t) => t.t === "o");
+    const n = (pid) => (toks.find((t) => t.id === pid) || {}).n || "?";
+    const out = {};
+    Object.keys(m.role).forEach((sid) => {
+      const r = m.role[sid];
+      const firstUserPart = r.r === "screen" && Object.keys(m.role).find((z) => m.role[z].r === "user" && m.role[z].screen === sid);
+      const walks = (firstUserPart && m.part[firstUserPart] && m.part[firstUserPart].k > 0) || r.far;
+      out[sid] = {
+        screen: r.users && r.users.length ? (walks ? (r.far ? `set first: he has a long way to go, then ${n(r.users[0])} comes off it` : `set first: ${n(r.users[0])} has to get to it`) : `with ${n(r.users[0])} coming off it`) : "sets his screen",
+        user: m.role[r.screen] && m.role[r.screen].far ? "comes off it once it's set" : "comes off the screen with it",
+        "second-user": "second man off the screen",
+        "screener-after": `holds the screen until ${n(r.user)} uses it, then goes`,
+        "to-screen": "gets to the screen once it's set",
+        "to-own-screen": "runs to set his screen",
+        "lift-ball": "lifts with the ball before the pass",
+        "pass-cut": "after his pass (pass and cut)",
+        "before-catch": "gets to his spot before the catch",
+        "screener-catch": "screens, then gets the pass",
+        "fill-with-pass": "fills the corner with the pass",
+        fill: m.ballMoves.length || !m.screenAction.length ? "fills when the ball moves" : "fills once the screen action is done",
+        "basket-cut": "cuts once the ball is passed",
+        pass: r.to ? `once ${n(r.to)} is ready for it` : "pass",
+        shot: "the shot",
+        dribble: "dribbles",
+        move: "",
+      }[r.r];
+    });
+    return out;
+  }
+
+  BH.reader = { read, readStep, words, chips, isMain, cover, orderModel, suggestOrder, orderWhy };
 })();

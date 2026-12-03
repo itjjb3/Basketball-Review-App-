@@ -798,3 +798,6 @@ body[data-view="live"] main { max-width: none; padding: 0; }
 .term-chip.plain { background: transparent; border-style: dashed; cursor: default; }
 .step-read { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; background: var(--surface); display: grid; gap: 6px; }
 .step-read .eyebrow { margin: 0; }
+.order-what { display: grid; gap: 1px; min-width: 0; }
+.order-why { font-weight: 500; font-size: 0.78rem; color: var(--fg-muted); line-height: 1.25; }
+.order-head-acts { display: flex; gap: 12px; align-items: baseline; }
