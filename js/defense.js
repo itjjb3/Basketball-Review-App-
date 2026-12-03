@@ -178,6 +178,28 @@
     const right = [-toRim[1], toRim[0]];
     return add(M, mul(unit(add(toRim, right)), 18));
   }
+  /* Two passes away: on the MIDLINE (the middle of the floor), about level with his man and
+     a little toward the ball so he sees both. Man in the corner: near the block line; on the
+     wing or slot: around the free-throw line (maxY). Half a step to his man's side. */
+  function midSpot(M, B, maxY) {
+    const sm = M[0] >= 250 ? 1 : -1;
+    const y = Math.max(70, Math.min(maxY, M[1] + (B[1] - M[1]) * 0.15));
+    return [250 + sm * 14, y];
+  }
+  /* Two passes away share the midline: the Wall is the low man, the Bear stacks above him,
+     anyone else above them (3 ft apart). Mutates each item's q. items: [{ job, q }]. */
+  function spreadMid(items) {
+    const rank = (j) => (j === "wall" ? 0 : j === "bear" ? 1 : 2);
+    const mid = items.filter((i) => i.q && Math.abs(i.q[0] - 250) < 40).sort((a, b) => rank(a.job) - rank(b.job) || a.q[1] - b.q[1]);
+    mid.forEach((it, k) => {
+      for (let j = 0; j < k; j++) {
+        const lo = mid[j];
+        const dx = Math.abs(it.q[0] - lo.q[0]);
+        const near = Math.max(0, Math.min(1, (26 - dx) / 8)); // same side of the midline; fades out by 2.6 ft apart
+        if (near > 0) it.q = [it.q[0], Math.max(it.q[1], lo.q[1] + 30 * near)];
+      }
+    });
+  }
   function spotFor(job, M, B) {
     const toRim = unit(sub(RIM, M)),
       toBall = unit(sub(B, M));
@@ -207,30 +229,26 @@
         // or with the ball on the other side of the floor: shifted into the paint, leaning to
         // the ball's side. Both change gradually as the ball and his man move, so he never
         // jumps across the lane.
+        // Two passes away (off a weak-side man): low on the midline, under the Bear.
         const near = postSpot(M);
-        const lean = Math.max(-1, Math.min(1, (B[0] - 250) / 60));
-        const far = lerp(M, [250 + lean * 30, 135], 0.65);
+        const far = midSpot(M, B, 135);
         const sm = Math.abs(M[0] - 250) > 20 ? Math.sign(M[0] - 250) : 0;
         const weak = sm ? Math.max(0, Math.min(1, ((250 - B[0]) * sm - 20) / 60)) : 0;
         q = lerp(near, far, Math.max(weak, Math.max(0, Math.min(1, (dist(M, RIM) - 120) / 40))));
         break;
       }
       case "bear": {
-        // drops toward the rim on the help side, ready to fill for the Wall
-        const d = lerp(M, RIM, 0.5);
-        q = [d[0] + (250 - d[0]) * 0.35, d[1] + 18];
+        // Two passes away: on the midline, ready to help the helper.
+        q = midSpot(M, B, 195);
         break;
       }
       default: {
         // Two or more passes away. With the ball on his side he stays closer to his man; with
-        // the ball on the other side he's the low man: sagged to the weak-side block and lane
-        // line, in position to help the helper.
+        // the ball on the other side he's on the midline, in position to help the helper.
         const sm = M[0] >= 250 ? 1 : -1;
         const away = Math.max(0, Math.min(1, ((250 - B[0]) * sm + 20) / 80));
         const home = lerp(M, RIM, 0.3);
-        const low = lerp(M, RIM, 0.55);
-        const help = [250 + sm * Math.min(Math.abs(low[0] - 250), 65), low[1]];
-        q = lerp(home, help, away);
+        q = lerp(home, midSpot(M, B, 195), away);
       }
     }
     return clampPt(q);
@@ -258,8 +276,10 @@
     });
     const r = roles({ tokens: [...os, ...xs, ...(ball ? [ball] : [])] });
     const B = ballPoint(f);
+    const items = xs.map((x, i) => ({ job: r[x.id], q: spotFor(r[x.id], P(os[i]), B) }));
+    spreadMid(items);
     return xs.map((x, i) => {
-      const c = spotFor(r[x.id], P(os[i]), B);
+      const c = clampPt(items[i].q);
       return { ...x, x: c[0], y: c[1] };
     });
   }
@@ -1188,8 +1208,15 @@
       lastT = 0;
     const earlyPts = {};
     (from.strokes || []).forEach((s) => /^dz/.test(s.id || "") && s.pts && s.pts.length > 1 && (earlyPts[s.id.slice(2)] = s.pts));
+    // When the ball moves, we move: on a pass the jobs hand over as the ball travels (from
+    // the moment it leaves to the catch). With no pass, over the middle of the step.
+    const ballFrom = (from.tokens || []).find((t) => t.t === "ball");
+    const ballTotal = ballFrom && ballTo ? dist(P(ballFrom), P(ballTo)) : 0;
+    const passStep = ballTotal > 10 && (from.strokes || []).some((s) => s.t === "pass");
+    // Two passes away becoming one pass away: he sprints to the gap or the deny.
+    const sprintTo = (xId) => auto && !drive && passStep && (rTo[xId] === "gap" || rTo[xId] === "deny") && rFrom[xId] !== "gap" && rFrom[xId] !== "deny" && rFrom[xId] !== "ball";
     return function update(pos, t) {
-      const w = smooth((t - 0.25) / 0.5);
+      const w = passStep && pos.ball ? smooth(dist(P(ballFrom), pos.ball) / ballTotal) : smooth((t - 0.25) / 0.5);
       const at = (tk) => (pos[tk.id] ? { ...tk, x: pos[tk.id][0], y: pos[tk.id][1] } : tk);
       const offNow = offense(to).map(at);
       let ballNow = ballTo ? at(ballTo) : null;
@@ -1208,14 +1235,29 @@
         B = near ? lerp(P(ballNow), P(near), k) : P(ballNow);
       }
       const out = {};
+      // Everyone's spot for his old job and his new one, right now (two passes away share the midline).
+      const isAuto = (x) => auto && (!drive || (from.liveOthers && !lineFor(x.id)));
+      const aItems = [],
+        bItems = [];
+      defenders(to).forEach((x) => {
+        if (!isAuto(x)) return;
+        const manA = offNow.find((o) => o.id === (mFrom[x.id] || mTo[x.id])),
+          manB = offNow.find((o) => o.id === mTo[x.id]);
+        bItems.push({ id: x.id, job: rTo[x.id], q: spotFor(rTo[x.id], manB ? P(manB) : P(x), B) });
+        if (!from.carried) aItems.push({ id: x.id, job: rFrom[x.id], q: spotFor(rFrom[x.id], manA ? P(manA) : P(x), B) });
+      });
+      spreadMid(aItems);
+      spreadMid(bItems);
+      const aAt = {},
+        bAt = {};
+      aItems.forEach((i) => (aAt[i.id] = clampPt(i.q)));
+      bItems.forEach((i) => (bAt[i.id] = clampPt(i.q)));
       const xsNow = defenders(to).map((x) => {
         let q;
-        if (auto && (!drive || (from.liveOthers && !lineFor(x.id)))) {
+        if (isAuto(x)) {
           // From his man at the start of the step to his man at the end (they differ on a switch).
-          const manA = offNow.find((o) => o.id === (mFrom[x.id] || mTo[x.id])),
-            manB = offNow.find((o) => o.id === mTo[x.id]);
-          const b = spotFor(rTo[x.id], manB ? P(manB) : P(x), B);
-          const a = from.carried ? start[x.id] || b : spotFor(rFrom[x.id], manA ? P(manA) : P(x), B);
+          const b = bAt[x.id];
+          const a = from.carried ? start[x.id] || b : aAt[x.id] || b;
           q = lerp(a, b, w);
           // A defender has a top speed (no teleporting when the ball moves fast), but always gets there by the end.
           const was = lastPos && lastPos[x.id];
@@ -1250,7 +1292,7 @@
         if (X && wallNow(id) && (from.drive || !passedOut) && dist(B, X) > 1) {
           // The Wall stays facing the ball until it's passed out of the paint.
           want = angOf(sub(B, X));
-        } else if (X && lineFor(id) && rFrom[id] !== "ball" && lastPos && lastPos[id] && t > lastT) {
+        } else if (X && (lineFor(id) || sprintTo(id)) && rFrom[id] !== "ball" && lastPos && lastPos[id] && t > lastT) {
           // On a rotation he turns and sprints to his spot (facing where he's running), then
           // gets in his help stance as he gets there. A short move is a slide: stance the whole way.
           const v = sub(X, lastPos[id]);

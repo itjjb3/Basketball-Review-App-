@@ -114,6 +114,7 @@
     L.screen = null;
     L.cv = {};
     L.slipUntil = 0;
+    L.sprintUntil = {};
     L.hdir = null;
     L.hlast = null;
     L.moves = {};
@@ -267,6 +268,11 @@
     L.rotR = null;
     L.cv = {};
     L.sprint = {};
+    const nowT = performance.now();
+    Object.keys(L.sprintUntil || {}).forEach((id) => {
+      if (L.sprintUntil[id] > nowT) L.sprint[id] = true;
+      else delete L.sprintUntil[id];
+    });
     L.bigX = null;
     const h = L.off[L.holder];
     if (!h || L.fly) return out;
@@ -383,8 +389,22 @@
     L.rotR = null;
     L.screen = null;
     const r = L.off[toId];
+    let before = {};
+    try {
+      before = DF().roles(fullFrame());
+    } catch (e) {}
     L.fly = { from, to: toId, t: 0, dur: clamp(dist(from, P(r)) / 900, 0.25, 0.6) };
     L.holder = toId;
+    // When the ball moves, we move: whoever goes from two passes away to one pass away
+    // sprints to the gap or the deny.
+    try {
+      const after = DF().roles(fullFrame());
+      const until = performance.now() + 900;
+      Object.keys(after).forEach((id) => {
+        const was = before[id];
+        if ((after[id] === "gap" || after[id] === "deny") && was !== "gap" && was !== "deny" && was !== "ball") L.sprintUntil[id] = until;
+      });
+    } catch (e) {}
     L.lastOut = dist(P(r), RIM) > DRIVE_OUT ? P(r) : null;
     // The catcher's man closes out, hands high.
     const m = DF().matchups(fullFrame());
